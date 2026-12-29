@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Manage Portfolio — FreelanceHub{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="fh-card p-4">
+        <h4 class="fw-bold mb-3">Add Portfolio Project</h4>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+            </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-primary w-100">Add to Portfolio</button>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <h4 class="fw-bold mb-3">Your Portfolio ({{ items|length }})</h4>
+      <div class="row g-3">
+        {% for item in items %}
+          <div class="col-md-6">
+            <div class="fh-card overflow-hidden h-100">
+              {% if item.image %}<img src="{{ item.image.url }}" class="w-100" style="height: 160px; object-fit: cover;" alt="{{ item.title }}" />{% endif %}
+              <div class="p-3">
+                <h6 class="fw-bold mb-1">{{ item.title }}</h6>
+                <p class="small text-muted mb-2">{{ item.description|truncatewords:16 }}</p>
+                <div class="d-flex justify-content-between align-items-center">
+                  {% if item.project_url %}<a href="{{ item.project_url }}" target="_blank" rel="noopener noreferrer" class="small text-primary">Live Link</a>{% else %}<span></span>{% endif %}
+                  <form method="post" action="{% url 'freelancers:portfolio_delete' item.id %}">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger">Delete</button></form>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="col-12"><div class="fh-card p-4 text-muted text-center">No portfolio items yet.</div></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Create Account — FreelanceHub{% endblock %}
+
+{% block content %}
+<section class="fh-auth-wrapper">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-10 col-xl-9">
+        <div class="fh-auth-card row g-0">
+          <div class="col-md-4 fh-auth-aside d-none d-md-flex flex-column justify-content-between">
+            <div>
+              <a class="fh-brand text-white mb-4 d-inline-flex" href="{% url 'core:home' %}">
+                <span class="fh-brand-mark"><i class="bi bi-briefcase-fill"></i></span>
+                <span>Freelance<span class="text-primary">Hub</span></span>
+              </a>
+              <h3 class="text-white fw-bold mt-3 mb-3">Join the marketplace built for results</h3>
+              <p class="small" style="color: #cbd5e1;">
+                Create a free account as a Freelancer to bid on projects, or as a Client to hire vetted experts.
+              </p>
+            </div>
+            <div class="small" style="color: #cbd5e1;">
+              <div class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Free profile &amp; portfolio</div>
+              <div class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Private messaging &amp; alerts</div>
+              <div><i class="bi bi-check-circle-fill text-success me-2"></i>Structured contracts &amp; reviews</div>
+            </div>
+          </div>
+
+          <div class="col-md-8 p-4 p-lg-5">
+            <h2 class="fw-bold mb-1">Create your account</h2>
+            <p class="text-muted small mb-4">
+              Already registered? <a href="{% url 'accounts:login' %}" class="fw-semibold text-primary">Sign in</a>
+            </p>
+
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger border-0 small">
+                {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+              </div>
+            {% endif %}
+
+            <form method="post" novalidate>
+              {% csrf_token %}
+
+              <div class="mb-4">
+                <label class="form-label d-block">I want to join as</label>
+                <div class="row g-2">
+                  {% for radio in form.role %}
+                    <div class="col-6">
+                      {{ radio.tag }}
+                      <label for="{{ radio.id_for_label }}" class="fh-role-option {% if radio.data.selected %}active{% endif %}">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                          {% if radio.data.value == "FREELANCER" %}
+                            <i class="bi bi-laptop text-primary fs-5"></i>
+                            <span class="fw-bold small">Freelancer</span>
+                          {% else %}
+                            <i class="bi bi-building text-primary fs-5"></i>
+                            <span class="fw-bold small">Client</span>
+                          {% endif %}
+                        </div>
+                        <div class="text-muted" style="font-size: 0.78rem;">
+                          {% if radio.data.value == "FREELANCER" %}
+                            Find work &amp; submit bids
+                          {% else %}
+                            Post projects &amp; hire talent
+                          {% endif %}
+                        </div>
+                      </label>
+                    </div>
+                  {% endfor %}
+                </div>
+                {% if form.role.errors %}<div class="text-danger small mt-1">{{ form.role.errors.0 }}</div>{% endif %}
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                  <label class="form-label" for="{{ form.first_name.id_for_label }}">First Name</label>
+                  {{ form.first_name }}
+                  {% if form.first_name.errors %}<div class="text-danger small mt-1">{{ form.first_name.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label" for="{{ form.last_name.id_for_label }}">Last Name</label>
+                  {{ form.last_name }}
+                  {% if form.last_name.errors %}<div class="text-danger small mt-1">{{ form.last_name.errors.0 }}</div>{% endif %}
+                </div>
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                  <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+                  {{ form.username }}
+                  {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label" for="{{ form.email.id_for_label }}">Email Address</label>
+                  {{ form.email }}
+                  {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
+                </div>
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                  <label class="form-label" for="{{ form.password1.id_for_label }}">Password</label>
+                  <div class="input-group">
+                    {{ form.password1 }}
+                    <button class="btn btn-outline-secondary" type="button" data-toggle-password="{{ form.password1.id_for_label }}">
+                      <i class="bi bi-eye"></i>
+                    </button>
+                  </div>
+                  {% if form.password1.errors %}<div class="text-danger small mt-1">{{ form.password1.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label" for="{{ form.password2.id_for_label }}">Confirm Password</label>
+                  <div class="input-group">
+                    {{ form.password2 }}
+                    <button class="btn btn-outline-secondary" type="button" data-toggle-password="{{ form.password2.id_for_label }}">
+                      <i class="bi bi-eye"></i>
+                    </button>
+                  </div>
+                  {% if form.password2.errors %}<div class="text-danger small mt-1">{{ form.password2.errors.0 }}</div>{% endif %}
+                </div>
+              </div>
+
+              <div class="form-check mb-4">
+                {{ form.agree_terms }}
+                <label class="form-check-label small text-secondary" for="{{ form.agree_terms.id_for_label }}">
+                  I agree to the <a href="{% url 'core:terms' %}" class="text-primary">Terms &amp; Conditions</a> and
+                  <a href="{% url 'core:privacy' %}" class="text-primary">Privacy Policy</a>.
+                </label>
+                {% if form.agree_terms.errors %}<div class="text-danger small mt-1">{{ form.agree_terms.errors.0 }}</div>{% endif %}
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100 btn-lg">
+                Create Free Account <i class="bi bi-arrow-right ms-1"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

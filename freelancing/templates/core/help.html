@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Help &amp; Support — FreelanceHub{% endblock %}
+{% block content %}
+<section class="fh-section"><div class="container" style="max-width: 900px;">
+  <h1 class="fw-bold mb-2">Help &amp; Support</h1>
+  <p class="text-muted mb-4">Get quick answers or reach out directly to our team.</p>
+  <div class="row g-3">
+    <div class="col-md-6"><div class="fh-card p-4 h-100"><h5 class="fw-bold mb-2">Browse FAQ</h5><p class="small text-muted">Common questions about accounts, bidding, and contracts.</p><a href="{% url 'core:faq' %}" class="btn btn-outline-primary btn-sm">Open FAQ</a></div></div>
+    <div class="col-md-6"><div class="fh-card p-4 h-100"><h5 class="fw-bold mb-2">Contact Team</h5><p class="small text-muted">Submit a direct inquiry saved in our support queue.</p><a href="{% url 'core:contact' %}" class="btn btn-primary btn-sm">Contact Us</a></div></div>
+  </div>
+</div></section>
+{% endblock %}

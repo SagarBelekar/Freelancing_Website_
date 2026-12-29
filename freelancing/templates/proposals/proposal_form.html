@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — FreelanceHub{% endblock %}
+
+{% block content %}
+<section class="fh-section">
+  <div class="container" style="max-width: 820px;">
+    <a href="{% if mode == 'edit' %}{% url 'proposals:detail' proposal.pk %}{% else %}{% url 'projects:detail' project.slug %}{% endif %}" class="small text-primary fw-semibold d-inline-flex align-items-center gap-1 mb-3">
+      <i class="bi bi-arrow-left"></i>Back to {% if mode == 'edit' %}Proposal Details{% else %}Project Details{% endif %}
+    </a>
+
+    <!-- Project Snapshot -->
+    <div class="fh-card p-4 mb-4 bg-white">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+          <span class="badge bg-primary-soft mb-2">{{ project.category.name }}</span>
+          <h4 class="fw-bold mb-1">{{ project.title }}</h4>
+          <div class="small text-muted">{{ project.get_project_type_display }} &bull; {{ project.get_experience_level_display }} &bull; Client: {{ project.client.display_name }}</div>
+        </div>
+        <div class="text-md-end">
+          <div class="small text-muted">Client Budget</div>
+          <div class="fh-price fs-5">{{ project.budget_display }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fh-card p-4 p-lg-5">
+      <h2 class="fw-bold mb-1">{% if mode == 'edit' %}Edit Your Proposal{% else %}Submit a Proposal{% endif %}</h2>
+      <p class="text-muted small mb-4">Present a competitive bid, realistic delivery timeline, and a tailored cover letter.</p>
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger border-0 small">
+          {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6">
+            <label class="form-label" for="{{ form.proposed_budget.id_for_label }}">Proposed Budget ($)</label>
+            {{ form.proposed_budget }}
+            {% if form.proposed_budget.errors %}<div class="text-danger small mt-1">{{ form.proposed_budget.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="{{ form.estimated_delivery_days.id_for_label }}">Estimated Delivery (Days)</label>
+            {{ form.estimated_delivery_days }}
+            {% if form.estimated_delivery_days.errors %}<div class="text-danger small mt-1">{{ form.estimated_delivery_days.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label" for="{{ form.cover_letter.id_for_label }}">Cover Letter</label>
+          {{ form.cover_letter }}
+          {% if form.cover_letter.errors %}<div class="text-danger small mt-1">{{ form.cover_letter.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary btn-lg px-4">
+            <i class="bi bi-send me-1"></i>{% if mode == 'edit' %}Save Proposal Changes{% else %}Submit Proposal{% endif %}
+          </button>
+          <a href="{% if mode == 'edit' %}{% url 'proposals:detail' proposal.pk %}{% else %}{% url 'projects:detail' project.slug %}{% endif %}" class="btn btn-outline-secondary btn-lg px-4">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

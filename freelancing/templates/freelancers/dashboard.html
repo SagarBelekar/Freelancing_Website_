@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Freelancer Dashboard — FreelanceHub{% endblock %}
+{% block extra_css %}<link href="{% static 'css/dashboard.css' %}" rel="stylesheet" />{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-3">
+      <div class="fh-dash-sidebar">
+        <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
+          {% if profile.profile_photo %}
+            <img src="{{ profile.profile_photo.url }}" alt="{{ user.display_name }}" class="fh-avatar" />
+          {% else %}
+            <span class="fh-avatar fh-avatar-blue">{{ user.display_name|slice:":1"|upper }}</span>
+          {% endif %}
+          <div>
+            <div class="fw-bold">{{ user.display_name }}</div>
+            <div class="small text-muted">Freelancer</div>
+          </div>
+        </div>
+        <nav class="nav flex-column fh-dash-nav">
+          <a class="nav-link active" href="{% url 'freelancers:dashboard' %}"><i class="bi bi-speedometer2"></i>Dashboard</a>
+          <a class="nav-link" href="{% url 'proposals:my_proposals' %}"><i class="bi bi-send"></i>My Proposals</a>
+          <a class="nav-link" href="{% url 'contracts:list' %}"><i class="bi bi-file-earmark-check"></i>My Contracts</a>
+          <a class="nav-link" href="{% url 'messaging:inbox' %}"><i class="bi bi-chat-dots"></i>Messages</a>
+          <a class="nav-link" href="{% url 'notifications:list' %}"><i class="bi bi-bell"></i>Notifications</a>
+          <a class="nav-link" href="{% url 'reviews:list' %}"><i class="bi bi-star"></i>Reviews &amp; Ratings</a>
+          <a class="nav-link" href="{% url 'freelancers:profile_edit' %}"><i class="bi bi-person-gear"></i>Edit Profile &amp; Skills</a>
+          <a class="nav-link" href="{% url 'freelancers:portfolio_manage' %}"><i class="bi bi-grid-1x2"></i>Portfolio</a>
+          <a class="nav-link" href="{% url 'freelancers:detail' user.username %}"><i class="bi bi-box-arrow-up-right"></i>Public Profile</a>
+          <a class="nav-link" href="{% url 'projects:list' %}"><i class="bi bi-search"></i>Browse Projects</a>
+          <a class="nav-link" href="{% url 'accounts:password_change' %}"><i class="bi bi-shield-lock"></i>Security</a>
+        </nav>
+      </div>
+    </div>
+    <div class="col-lg-9">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+          <h2 class="fw-bold mb-1">Welcome back, {{ user.display_name }}</h2>
+          <p class="text-muted small mb-0">Track your proposals, contracts, earnings, and client rating.</p>
+        </div>
+        <a href="{% url 'projects:list' %}" class="btn btn-primary"><i class="bi bi-search me-1"></i>Find Projects</a>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-4">
+          <div class="fh-kpi-card">
+            <div class="fh-kpi-icon bg-primary-soft mb-2"><i class="bi bi-file-earmark-text"></i></div>
+            <div class="fh-kpi-value">{{ total_proposals }}</div>
+            <div class="small text-muted">Total Proposals ({{ pending_proposals }} pending)</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-4">
+          <div class="fh-kpi-card">
+            <div class="fh-kpi-icon bg-success-soft mb-2"><i class="bi bi-briefcase"></i></div>
+            <div class="fh-kpi-value">{{ active_projects }}</div>
+            <div class="small text-muted">Active Contracts ({{ completed_projects }} done)</div>
+          </div>
+        </div>
+        <div class="col-12 col-xl-4">
+          <div class="fh-kpi-card">
+            <div class="fh-kpi-icon bg-warning-soft mb-2"><i class="bi bi-currency-dollar"></i></div>
+            <div class="fh-kpi-value">${{ total_earnings|floatformat:0 }}</div>
+            <div class="small text-muted">Total Earnings &bull; <span class="fh-stars"><i class="bi bi-star-fill"></i> {{ average_rating|floatformat:1 }}</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fh-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0">Recent Proposals</h5>
+          <a href="{% url 'proposals:my_proposals' %}" class="small text-primary fw-semibold">View All <i class="bi bi-arrow-right"></i></a>
+        </div>
+        {% if recent_proposals %}
+          <div class="table-responsive">
+            <table class="table fh-table mb-0">
+              <thead><tr><th>Project</th><th>Proposed Budget</th><th>Delivery</th><th>Status</th></tr></thead>
+              <tbody>
+                {% for prop in recent_proposals %}
+                  <tr>
+                    <td class="fw-semibold"><a href="{% url 'proposals:detail' prop.pk %}" class="text-dark">{{ prop.project.title }}</a></td>
+                    <td>${{ prop.proposed_budget|floatformat:0 }}</td>
+                    <td>{{ prop.estimated_delivery_days }} days</td>
+                    <td><span class="badge bg-primary-soft">{{ prop.get_status_display }}</span></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0">You haven't submitted any proposals yet. <a href="{% url 'projects:list' %}" class="text-primary fw-semibold">Explore open projects</a>.</p>
+        {% endif %}
+      </div>
+
+      {% if active_contracts %}
+        <div class="fh-card p-4 mt-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Active Contracts</h5>
+            <a href="{% url 'contracts:list' %}" class="small text-primary fw-semibold">View All <i class="bi bi-arrow-right"></i></a>
+          </div>
+          <div class="table-responsive">
+            <table class="table fh-table mb-0">
+              <thead><tr><th>Project</th><th>Client</th><th>Amount</th><th class="text-end">Action</th></tr></thead>
+              <tbody>
+                {% for c in active_contracts %}
+                  <tr>
+                    <td class="fw-semibold">{{ c.project.title }}</td>
+                    <td class="small">{{ c.client.display_name }}</td>
+                    <td>${{ c.contract_amount|floatformat:2 }}</td>
+                    <td class="text-end"><a href="{% url 'contracts:detail' c.pk %}" class="btn btn-sm btn-primary">Open</a></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

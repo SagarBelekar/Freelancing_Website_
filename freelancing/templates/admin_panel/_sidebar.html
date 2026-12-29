@@ -1,0 +1,19 @@
+<div class="fh-dash-sidebar">
+  <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
+    <span class="fh-avatar fh-avatar-slate"><i class="bi bi-shield-check"></i></span>
+    <div>
+      <div class="fw-bold">Admin Console</div>
+      <div class="small text-muted">FreelanceHub</div>
+    </div>
+  </div>
+  <nav class="nav flex-column fh-dash-nav">
+    <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'admin_panel:dashboard' %}"><i class="bi bi-speedometer2"></i>Overview</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'users' %}active{% endif %}" href="{% url 'admin_panel:users' %}"><i class="bi bi-people"></i>Users</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'projects' %}active{% endif %}" href="{% url 'admin_panel:projects' %}"><i class="bi bi-folder2-open"></i>Projects</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'categories' %}active{% endif %}" href="{% url 'admin_panel:categories' %}"><i class="bi bi-tags"></i>Categories</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'contracts' %}active{% endif %}" href="{% url 'admin_panel:contracts' %}"><i class="bi bi-file-earmark-check"></i>Contracts</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'reviews' %}active{% endif %}" href="{% url 'admin_panel:reviews' %}"><i class="bi bi-star"></i>Reviews</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}" href="{% url 'admin_panel:reports' %}"><i class="bi bi-flag"></i>Reports &amp; Inquiries</a>
+    <a class="nav-link" href="/django-admin/"><i class="bi bi-database-gear"></i>Django Admin</a>
+  </nav>
+</div>

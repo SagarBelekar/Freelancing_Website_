@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}My Proposals — FreelanceHub{% endblock %}
+{% block extra_css %}<link href="{% static 'css/dashboard.css' %}" rel="stylesheet" />{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <h2 class="fw-bold mb-1">My Submitted Proposals</h2>
+      <p class="text-muted small mb-0">Track bids, edit pending submissions, and monitor client decisions.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'freelancers:dashboard' %}" class="btn btn-outline-secondary">Dashboard</a>
+      <a href="{% url 'projects:list' %}" class="btn btn-primary"><i class="bi bi-search me-1"></i>Find More Projects</a>
+    </div>
+  </div>
+
+  <ul class="nav nav-pills flex-wrap gap-2 mb-4">
+    <li class="nav-item"><a class="nav-link {% if not status_filter %}active{% else %}bg-white border text-dark{% endif %}" href="{% url 'proposals:my_proposals' %}">All <span class="badge bg-light text-dark ms-1">{{ counts.all }}</span></a></li>
+    <li class="nav-item"><a class="nav-link {% if status_filter == 'PENDING' %}active{% else %}bg-white border text-dark{% endif %}" href="?status=PENDING">Pending <span class="badge bg-light text-dark ms-1">{{ counts.pending }}</span></a></li>
+    <li class="nav-item"><a class="nav-link {% if status_filter == 'ACCEPTED' %}active{% else %}bg-white border text-dark{% endif %}" href="?status=ACCEPTED">Accepted <span class="badge bg-light text-dark ms-1">{{ counts.accepted }}</span></a></li>
+    <li class="nav-item"><a class="nav-link {% if status_filter == 'REJECTED' %}active{% else %}bg-white border text-dark{% endif %}" href="?status=REJECTED">Rejected <span class="badge bg-light text-dark ms-1">{{ counts.rejected }}</span></a></li>
+    <li class="nav-item"><a class="nav-link {% if status_filter == 'WITHDRAWN' %}active{% else %}bg-white border text-dark{% endif %}" href="?status=WITHDRAWN">Withdrawn <span class="badge bg-light text-dark ms-1">{{ counts.withdrawn }}</span></a></li>
+  </ul>
+
+  <div class="fh-card p-3 p-md-4">
+    {% if proposals %}
+      <div class="table-responsive">
+        <table class="table fh-table mb-0">
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Client</th>
+              <th>Proposed Bid</th>
+              <th>Delivery</th>
+              <th>Status</th>
+              <th>Submitted</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for prop in proposals %}
+              <tr>
+                <td>
+                  <a href="{% url 'proposals:detail' prop.pk %}" class="fw-bold text-dark">{{ prop.project.title }}</a>
+                  <div class="small text-muted">{{ prop.project.category.name }}</div>
+                </td>
+                <td class="small">{{ prop.project.client.display_name }}</td>
+                <td class="fw-semibold">${{ prop.proposed_budget|floatformat:2 }}</td>
+                <td class="small">{{ prop.estimated_delivery_days }} days</td>
+                <td>
+                  {% if prop.status == 'ACCEPTED' %}
+                    <span class="badge bg-success-soft">Accepted</span>
+                  {% elif prop.status == 'PENDING' %}
+                    <span class="badge bg-primary-soft">Pending</span>
+                  {% elif prop.status == 'REJECTED' %}
+                    <span class="badge bg-danger-soft">Rejected</span>
+                  {% else %}
+                    <span class="badge bg-light text-dark border">Withdrawn</span>
+                  {% endif %}
+                </td>
+                <td class="small text-muted">{{ prop.created_at|date:"M d, Y" }}</td>
+                <td class="text-end">
+                  <div class="d-inline-flex gap-1">
+                    <a href="{% url 'proposals:detail' prop.pk %}" class="btn btn-sm btn-outline-secondary" title="View"><i class="bi bi-eye"></i></a>
+                    {% if prop.can_edit %}
+                      <a href="{% url 'proposals:edit' prop.pk %}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+                      <form method="post" action="{% url 'proposals:withdraw' prop.pk %}" class="m-0" data-confirm="Withdraw your proposal for '{{ prop.project.title }}'?">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Withdraw"><i class="bi bi-x-circle"></i></button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% include "includes/pagination.html" %}
+    {% else %}
+      <div class="text-center py-5">
+        <i class="bi bi-send fs-1 text-primary d-block mb-2"></i>
+        <h5 class="fw-bold mb-1">No proposals in this view</h5>
+        <p class="small text-muted mb-3">Browse open projects and submit a tailored proposal to start landing contracts.</p>
+        <a href="{% url 'projects:list' %}" class="btn btn-primary">Explore Open Projects</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

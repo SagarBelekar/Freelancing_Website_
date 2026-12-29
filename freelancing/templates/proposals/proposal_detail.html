@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Proposal #{{ proposal.pk }} — FreelanceHub{% endblock %}
+
+{% block content %}
+<section class="fh-section">
+  <div class="container" style="max-width: 960px;">
+    <a href="{% if is_project_owner %}{% url 'proposals:project_proposals' project.slug %}{% else %}{% url 'proposals:my_proposals' %}{% endif %}" class="small text-primary fw-semibold d-inline-flex align-items-center gap-1 mb-3">
+      <i class="bi bi-arrow-left"></i>Back to {% if is_project_owner %}Project Proposals{% else %}My Proposals{% endif %}
+    </a>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="fh-card p-4 p-lg-5">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <span class="badge {% if proposal.status == 'ACCEPTED' %}bg-success-soft{% elif proposal.status == 'PENDING' %}bg-primary-soft{% elif proposal.status == 'REJECTED' %}bg-danger-soft{% else %}bg-light text-dark border{% endif %} px-3 py-2">
+              {{ proposal.get_status_display }}
+            </span>
+            <span class="small text-muted">Submitted {{ proposal.created_at|date:"M d, Y g:i A" }}</span>
+          </div>
+
+          <h3 class="fw-bold mb-1">
+            <a href="{% url 'projects:detail' project.slug %}" class="text-dark">{{ project.title }}</a>
+          </h3>
+          <div class="small text-muted mb-4">{{ project.category.name }} &bull; Client Budget: {{ project.budget_display }}</div>
+
+          <h6 class="fw-bold mb-2">Cover Letter</h6>
+          <div class="p-3 bg-light border rounded-3 text-secondary mb-4" style="white-space: pre-line;">{{ proposal.cover_letter }}</div>
+
+          {% if contract %}
+            <div class="p-4 rounded-3 border bg-success-soft">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                  <h6 class="fw-bold mb-1 text-success"><i class="bi bi-check-circle-fill me-1"></i>Contract #{{ contract.pk }} ({{ contract.get_status_display }})</h6>
+                  <div class="small text-dark">
+                    Amount: <strong>${{ contract.contract_amount|floatformat:2 }}</strong> &bull;
+                    Target Completion: <strong>{{ contract.expected_completion_date|date:"M d, Y" }}</strong>
+                  </div>
+                </div>
+                <a href="{% url 'contracts:detail' contract.pk %}" class="btn btn-sm btn-success">Open Contract</a>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="fh-card p-4 mb-3">
+          <div class="small text-muted mb-1">Proposed Bid</div>
+          <div class="fh-price fs-3 mb-3">${{ proposal.proposed_budget|floatformat:2 }}</div>
+          <div class="d-flex justify-content-between small py-2 border-top">
+            <span class="text-muted">Estimated Delivery</span>
+            <span class="fw-semibold">{{ proposal.estimated_delivery_days }} days</span>
+          </div>
+          <div class="d-flex justify-content-between small py-2 border-top">
+            <span class="text-muted">Project Status</span>
+            <span class="fw-semibold">{{ project.get_status_display }}</span>
+          </div>
+
+          <div class="mt-3 d-flex flex-column gap-2">
+            {% if is_bidder and proposal.can_edit %}
+              <a href="{% url 'proposals:edit' proposal.pk %}" class="btn btn-primary w-100"><i class="bi bi-pencil me-1"></i>Edit Proposal</a>
+              <form method="post" action="{% url 'proposals:withdraw' proposal.pk %}" class="m-0" data-confirm="Withdraw this proposal?">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger w-100"><i class="bi bi-x-circle me-1"></i>Withdraw Proposal</button>
+              </form>
+            {% endif %}
+
+            {% if is_project_owner and proposal.status == 'PENDING' and project.status == 'OPEN' %}
+              <form method="post" action="{% url 'proposals:accept' proposal.pk %}" class="m-0" data-confirm="Accept {{ proposal.freelancer.display_name }}'s bid and create an active contract?">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success w-100"><i class="bi bi-check2-circle me-1"></i>Accept &amp; Hire</button>
+              </form>
+              <form method="post" action="{% url 'proposals:reject' proposal.pk %}" class="m-0" data-confirm="Decline this proposal?">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger w-100"><i class="bi bi-x-lg me-1"></i>Reject Proposal</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="fh-card p-4">
+          <div class="small text-muted mb-2">Freelancer</div>
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <span class="fh-avatar fh-avatar-sm fh-avatar-blue">{{ proposal.freelancer.display_name|slice:":1"|upper }}</span>
+            <div>
+              <div class="fw-bold">{{ proposal.freelancer.display_name }}</div>
+              <div class="small text-muted">{{ proposal.freelancer.freelancer_profile.professional_title|default:"Freelancer" }}</div>
+            </div>
+          </div>
+          <a href="{% url 'freelancers:detail' proposal.freelancer.username %}" class="btn btn-sm btn-outline-primary w-100 mt-2">View Public Profile</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

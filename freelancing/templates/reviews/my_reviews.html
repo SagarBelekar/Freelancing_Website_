@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Reviews &amp; Ratings — FreelanceHub{% endblock %}
+{% block extra_css %}<link href="{% static 'css/dashboard.css' %}" rel="stylesheet" />{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h2 class="fw-bold mb-1">Reviews &amp; Ratings</h2>
+      <p class="text-muted small mb-0">Average rating: <strong class="text-dark"><i class="bi bi-star-fill text-warning me-1"></i>{{ avg_rating|floatformat:1 }} / 5.0</strong> ({{ received_count }} received)</p>
+    </div>
+    <a href="{% url 'accounts:dashboard_redirect' %}" class="btn btn-outline-secondary">Back to Dashboard</a>
+  </div>
+
+  <ul class="nav nav-pills gap-2 mb-4">
+    <li class="nav-item">
+      <a class="nav-link {% if tab == 'received' %}active{% else %}bg-white border text-dark{% endif %}" href="?tab=received">Received ({{ received_count }})</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if tab == 'given' %}active{% else %}bg-white border text-dark{% endif %}" href="?tab=given">Given ({{ given_count }})</a>
+    </li>
+  </ul>
+
+  <div class="d-flex flex-column gap-3">
+    {% if tab == 'received' %}
+      {% for rev in received_reviews %}
+        <div class="fh-card p-4">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+            <div>
+              <strong class="text-dark">{{ rev.reviewer.display_name }}</strong>
+              <div class="small text-muted">Project: <a href="{% url 'contracts:detail' rev.contract_id %}" class="text-primary">{{ rev.contract.project.title }}</a></div>
+            </div>
+            <div class="text-end">
+              <span class="fh-stars fw-bold"><i class="bi bi-star-fill"></i> {{ rev.rating }}/5</span>
+              <div class="small text-muted">{{ rev.created_at|date:"M d, Y" }}</div>
+            </div>
+          </div>
+          <p class="small text-secondary mb-0" style="white-space: pre-line;">{{ rev.comment }}</p>
+        </div>
+      {% empty %}
+        <div class="fh-card p-5 text-center text-muted">
+          <i class="bi bi-star fs-1 text-warning d-block mb-2"></i>
+          <h5 class="fw-bold text-dark">No reviews received yet</h5>
+          <p class="small mb-0">Complete contracts to earn ratings and feedback from clients or freelancers.</p>
+        </div>
+      {% endfor %}
+    {% else %}
+      {% for rev in given_reviews %}
+        <div class="fh-card p-4">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+            <div>
+              <strong class="text-dark">For {{ rev.reviewee.display_name }}</strong>
+              <div class="small text-muted">Project: <a href="{% url 'contracts:detail' rev.contract_id %}" class="text-primary">{{ rev.contract.project.title }}</a></div>
+            </div>
+            <div class="text-end">
+              <span class="fh-stars fw-bold"><i class="bi bi-star-fill"></i> {{ rev.rating }}/5</span>
+              <div class="small text-muted">{{ rev.created_at|date:"M d, Y" }}</div>
+            </div>
+          </div>
+          <p class="small text-secondary mb-0" style="white-space: pre-line;">{{ rev.comment }}</p>
+        </div>
+      {% empty %}
+        <div class="fh-card p-5 text-center text-muted">
+          <i class="bi bi-chat-square-heart fs-1 text-primary d-block mb-2"></i>
+          <h5 class="fw-bold text-dark">You haven't written any reviews yet</h5>
+          <p class="small mb-0">Open a completed contract to share feedback.</p>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

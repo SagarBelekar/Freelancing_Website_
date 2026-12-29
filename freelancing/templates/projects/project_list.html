@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Find Jobs — FreelanceHub{% endblock %}
+{% block content %}
+<section class="fh-section">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+      <div>
+        <h1 class="fw-bold mb-1">Browse Open Projects</h1>
+        <p class="text-muted mb-0">Showing {{ total_results }} open project{{ total_results|pluralize }}. Filter by category, budget, type, or experience level.</p>
+      </div>
+      {% if user.is_authenticated and user.is_client %}
+        <div class="d-flex gap-2">
+          <a href="{% url 'projects:my_projects' %}" class="btn btn-outline-secondary">My Projects</a>
+          <a href="{% url 'projects:create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Post Project</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="fh-card p-3 p-md-4 mb-4">
+      <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label">Search</label>
+          <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Title, skill, keyword..." />
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label">Category</label>
+          <select name="category" class="form-select">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+              <option value="{{ cat.slug }}" {% if filters.category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label">Type</label>
+          <select name="type" class="form-select">
+            <option value="">Any Type</option>
+            {% for val, label in type_choices %}
+              <option value="{{ val }}" {% if filters.type == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label">Experience</label>
+          <select name="experience" class="form-select">
+            <option value="">Any Level</option>
+            {% for val, label in experience_choices %}
+              <option value="{{ val }}" {% if filters.experience == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label">Sort By</label>
+          <select name="sort" class="form-select">
+            {% for val, label in sort_options %}
+              <option value="{{ val }}" {% if filters.sort == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-6 col-md-2">
+          <label class="form-label">Min Budget ($)</label>
+          <input type="number" name="min_budget" value="{{ filters.min_budget }}" class="form-control" min="0" placeholder="0" />
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label">Max Budget ($)</label>
+          <input type="number" name="max_budget" value="{{ filters.max_budget }}" class="form-control" min="0" placeholder="Any" />
+        </div>
+        <div class="col-md-8 d-flex justify-content-md-end gap-2 mt-2 mt-md-0">
+          <a href="{% url 'projects:list' %}" class="btn btn-outline-secondary">Reset Filters</a>
+          <button type="submit" class="btn btn-primary px-4"><i class="bi bi-funnel me-1"></i>Apply Filters</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="row g-4">
+      {% for project in projects %}
+        <div class="col-md-6 col-lg-4">
+          <div class="fh-card fh-card-hover p-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge bg-primary-soft">{{ project.category.name }}</span>
+              <span class="badge bg-light text-dark border">{{ project.get_experience_level_display }}</span>
+            </div>
+            <h5 class="fw-bold mb-2">
+              <a href="{% url 'projects:detail' project.slug %}" class="text-dark">{{ project.title }}</a>
+            </h5>
+            <p class="small text-muted flex-grow-1">{{ project.description|truncatewords:22 }}</p>
+            <div class="d-flex flex-wrap gap-1 mb-3">
+              {% for skill in project.skills.all|slice:":4" %}<span class="fh-skill-tag">{{ skill.name }}</span>{% endfor %}
+            </div>
+            <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fh-price">{{ project.budget_display }}</div>
+                <div class="small text-muted">{{ project.bid_count }} bid{{ project.bid_count|pluralize }} &bull; {{ project.get_project_type_display }}</div>
+              </div>
+              <a href="{% url 'projects:detail' project.slug %}" class="btn btn-sm btn-primary">Details</a>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12">
+          <div class="fh-card p-5 text-center text-muted">
+            <i class="bi bi-search fs-1 text-primary d-block mb-2"></i>
+            <h5 class="fw-bold text-dark">No matching open projects</h5>
+            <p class="small mb-3">Try broadening your search keywords or budget range.</p>
+            <a href="{% url 'projects:list' %}" class="btn btn-outline-primary btn-sm">Clear All Filters</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% include "includes/pagination.html" %}
+  </div>
+</section>
+{% endblock %}

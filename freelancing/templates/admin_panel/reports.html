@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Reports &amp; Inquiries — Admin — FreelanceHub{% endblock %}
+{% block extra_css %}<link href="{% static 'css/dashboard.css' %}" rel="stylesheet" />{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-3">{% include "admin_panel/_sidebar.html" %}</div>
+    <div class="col-lg-9">
+      <h2 class="fw-bold mb-3">Reports &amp; Contact Inquiries</h2>
+      <ul class="nav nav-pills gap-2 mb-4">
+        <li class="nav-item"><a class="nav-link {% if tab == 'reports' %}active{% else %}bg-white border text-dark{% endif %}" href="?tab=reports">Moderation Reports ({{ reports|length }})</a></li>
+        <li class="nav-item"><a class="nav-link {% if tab == 'contacts' %}active{% else %}bg-white border text-dark{% endif %}" href="?tab=contacts">Contact Messages ({{ contacts|length }})</a></li>
+      </ul>
+
+      {% if tab == 'reports' %}
+        <div class="d-flex flex-column gap-3">
+          {% for rep in reports %}
+            <div class="fh-card p-4">
+              <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                <div>
+                  <strong>Report #{{ rep.pk }} &bull; {{ rep.get_reason_display }}</strong>
+                  <div class="small text-muted">By @{{ rep.reporter.username }} &bull; {{ rep.created_at|date:"M d, Y" }}</div>
+                </div>
+                <span class="badge bg-warning-soft">{{ rep.get_status_display }}</span>
+              </div>
+              <p class="small text-secondary mb-3">{{ rep.description }}</p>
+              <form method="post" action="{% url 'admin_panel:report_status' rep.pk %}" class="row g-2">
+                {% csrf_token %}
+                <div class="col-md-5"><input type="text" name="admin_notes" value="{{ rep.admin_notes }}" class="form-control form-control-sm" placeholder="Admin resolution notes..." /></div>
+                <div class="col-md-4">
+                  <select name="status" class="form-select form-select-sm">
+                    <option value="OPEN" {% if rep.status == 'OPEN' %}selected{% endif %}>Open</option>
+                    <option value="INVESTIGATING" {% if rep.status == 'INVESTIGATING' %}selected{% endif %}>Investigating</option>
+                    <option value="RESOLVED" {% if rep.status == 'RESOLVED' %}selected{% endif %}>Resolved</option>
+                    <option value="DISMISSED" {% if rep.status == 'DISMISSED' %}selected{% endif %}>Dismissed</option>
+                  </select>
+                </div>
+                <div class="col-md-3 d-grid"><button type="submit" class="btn btn-sm btn-primary">Update</button></div>
+              </form>
+            </div>
+          {% empty %}
+            <div class="fh-card p-5 text-center text-muted">No moderation reports submitted.</div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="d-flex flex-column gap-3">
+          {% for ct in contacts %}
+            <div class="fh-card p-4">
+              <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                <div>
+                  <strong>{{ ct.subject }}</strong>
+                  <div class="small text-muted">{{ ct.name }} ({{ ct.email }}) &bull; {{ ct.created_at|date:"M d, Y" }}</div>
+                </div>
+                <span class="badge bg-primary-soft">{{ ct.get_status_display }}</span>
+              </div>
+              <p class="small text-secondary mb-3">{{ ct.message }}</p>
+              <form method="post" action="{% url 'admin_panel:contact_status' ct.pk %}" class="d-flex gap-2">
+                {% csrf_token %}
+                <select name="status" class="form-select form-select-sm" style="max-width: 180px;">
+                  <option value="NEW" {% if ct.status == 'NEW' %}selected{% endif %}>New</option>
+                  <option value="READ" {% if ct.status == 'READ' %}selected{% endif %}>Read</option>
+                  <option value="REPLIED" {% if ct.status == 'REPLIED' %}selected{% endif %}>Replied</option>
+                  <option value="ARCHIVED" {% if ct.status == 'ARCHIVED' %}selected{% endif %}>Archived</option>
+                </select>
+                <button type="submit" class="btn btn-sm btn-primary">Save</button>
+              </form>
+            </div>
+          {% empty %}
+            <div class="fh-card p-5 text-center text-muted">No contact messages received.</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

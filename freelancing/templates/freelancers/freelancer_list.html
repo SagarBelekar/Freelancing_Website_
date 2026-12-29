@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Find Freelancers — FreelanceHub{% endblock %}
+{% block content %}
+<section class="fh-section">
+  <div class="container">
+    <h1 class="fw-bold mb-1">Find Top Freelancers</h1>
+    <p class="text-muted mb-4">Search skilled professionals by title, skill, hourly rate, or rating.</p>
+    <div class="fh-card p-3 p-md-4 mb-4">
+      <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4"><label class="form-label">Search</label><input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Name, title, or skill..." /></div>
+        <div class="col-6 col-md-2"><label class="form-label">Skill</label><select name="skill" class="form-select"><option value="">All Skills</option>{% for s in skills %}<option value="{{ s.slug }}" {% if filters.skill == s.slug %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></div>
+        <div class="col-6 col-md-2"><label class="form-label">Experience</label><select name="experience" class="form-select"><option value="">Any</option>{% for val, label in experience_choices %}<option value="{{ val }}" {% if filters.experience == val %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+        <div class="col-6 col-md-2"><label class="form-label">Max $/hr</label><input type="number" name="max_rate" value="{{ filters.max_rate }}" class="form-control" placeholder="e.g. 80" /></div>
+        <div class="col-6 col-md-2 d-flex gap-2"><button type="submit" class="btn btn-primary w-100">Filter</button><a href="{% url 'freelancers:list' %}" class="btn btn-outline-secondary"><i class="bi bi-x-lg"></i></a></div>
+      </form>
+    </div>
+    <div class="row g-4">
+      {% for f in freelancers %}
+        <div class="col-md-6 col-lg-4">
+          <div class="fh-card fh-card-hover p-4 h-100 d-flex flex-column">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              {% if f.profile_photo %}<img src="{{ f.profile_photo.url }}" class="fh-avatar" alt="{{ f.full_name }}" />{% else %}<span class="fh-avatar fh-avatar-blue">{{ f.full_name|slice:":1"|upper }}</span>{% endif %}
+              <div><h6 class="fw-bold mb-0">{{ f.full_name }}</h6><div class="small text-muted">{{ f.professional_title|default:"Freelancer" }}</div></div>
+            </div>
+            <p class="small text-muted flex-grow-1">{{ f.bio|truncatewords:20 }}</p>
+            <div class="d-flex flex-wrap gap-1 mb-3">{% for sk in f.skills.all|slice:":3" %}<span class="fh-skill-tag">{{ sk.name }}</span>{% endfor %}</div>
+            <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+              <div><span class="fh-price">${{ f.hourly_rate|floatformat:0 }}/hr</span> <span class="small fh-stars ms-1"><i class="bi bi-star-fill"></i> {{ f.average_rating|floatformat:1 }}</span></div>
+              <a href="{% url 'freelancers:detail' f.user.username %}" class="btn btn-sm btn-outline-primary">View Profile</a>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12"><div class="fh-card p-5 text-center text-muted">No freelancers found matching your filters.</div></div>
+      {% endfor %}
+    </div>
+    {% include "includes/pagination.html" %}
+  </div>
+</section>
+{% endblock %}

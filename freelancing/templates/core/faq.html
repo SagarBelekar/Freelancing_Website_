@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}FAQ — FreelanceHub{% endblock %}
+{% block content %}
+<section class="fh-section">
+  <div class="container" style="max-width: 820px;">
+    <h1 class="fw-bold mb-2">Frequently Asked Questions</h1>
+    <p class="text-muted mb-4">Everything you need to know about using FreelanceHub.</p>
+    <div class="accordion fh-accordion" id="faqPage">
+      <div class="accordion-item">
+        <h2 class="accordion-header"><button class="accordion-button" data-bs-toggle="collapse" data-bs-target="#q1">Is FreelanceHub free to join?</button></h2>
+        <div id="q1" class="accordion-collapse collapse show" data-bs-parent="#faqPage"><div class="accordion-body text-muted">Yes. Creating a Client or Freelancer account, publishing projects, and submitting proposals are completely free.</div></div>
+      </div>
+      <div class="accordion-item">
+        <h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#q2">Can I switch between Client and Freelancer roles?</button></h2>
+        <div id="q2" class="accordion-collapse collapse" data-bs-parent="#faqPage"><div class="accordion-body text-muted">Each account is dedicated to one role for clear permission boundaries. You can register separate accounts with distinct email addresses if needed.</div></div>
+      </div>
+      <div class="accordion-item">
+        <h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#q3">What file formats are supported for project attachments?</button></h2>
+        <div id="q3" class="accordion-collapse collapse" data-bs-parent="#faqPage"><div class="accordion-body text-muted">Documents (PDF, DOC/DOCX, XLS/XLSX, PPT/PPTX, TXT, CSV), archives (ZIP, RAR), images (PNG, JPG, WEBP), and design files (FIG, PSD, SVG) up to 10 MB.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

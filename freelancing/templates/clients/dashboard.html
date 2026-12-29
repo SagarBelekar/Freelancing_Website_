@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Client Dashboard — FreelanceHub{% endblock %}
+{% block extra_css %}<link href="{% static 'css/dashboard.css' %}" rel="stylesheet" />{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-3">
+      <div class="fh-dash-sidebar">
+        <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
+          {% if profile.profile_photo %}<img src="{{ profile.profile_photo.url }}" class="fh-avatar" alt="{{ profile.display_company }}" />{% else %}<span class="fh-avatar fh-avatar-slate">{{ profile.display_company|slice:":1"|upper }}</span>{% endif %}
+          <div><div class="fw-bold">{{ profile.display_company }}</div><div class="small text-muted">Client</div></div>
+        </div>
+        <nav class="nav flex-column fh-dash-nav">
+          <a class="nav-link active" href="{% url 'clients:dashboard' %}"><i class="bi bi-speedometer2"></i>Dashboard</a>
+          <a class="nav-link" href="{% url 'projects:create' %}"><i class="bi bi-plus-circle"></i>Post New Project</a>
+          <a class="nav-link" href="{% url 'projects:my_projects' %}"><i class="bi bi-folder2-open"></i>My Posted Projects</a>
+          <a class="nav-link" href="{% url 'contracts:list' %}"><i class="bi bi-file-earmark-check"></i>My Contracts</a>
+          <a class="nav-link" href="{% url 'messaging:inbox' %}"><i class="bi bi-chat-dots"></i>Messages</a>
+          <a class="nav-link" href="{% url 'notifications:list' %}"><i class="bi bi-bell"></i>Notifications</a>
+          <a class="nav-link" href="{% url 'reviews:list' %}"><i class="bi bi-star"></i>Reviews &amp; Ratings</a>
+          <a class="nav-link" href="{% url 'clients:profile_edit' %}"><i class="bi bi-building-gear"></i>Company Profile</a>
+          <a class="nav-link" href="{% url 'freelancers:list' %}"><i class="bi bi-people"></i>Find Freelancers</a>
+          <a class="nav-link" href="{% url 'accounts:password_change' %}"><i class="bi bi-shield-lock"></i>Security</a>
+        </nav>
+      </div>
+    </div>
+    <div class="col-lg-9">
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+          <h2 class="fw-bold mb-1">Client Dashboard</h2>
+          <p class="text-muted small mb-0">Manage posted projects, review proposals, and monitor active contracts.</p>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="{% url 'freelancers:list' %}" class="btn btn-outline-secondary">Hire Talent</a>
+          <a href="{% url 'projects:create' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Post New Project</a>
+        </div>
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-4"><div class="fh-kpi-card"><div class="fh-kpi-icon bg-primary-soft mb-2"><i class="bi bi-folder"></i></div><div class="fh-kpi-value">{{ total_projects }}</div><div class="small text-muted">Posted Projects ({{ open_projects }} open)</div></div></div>
+        <div class="col-6 col-xl-4"><div class="fh-kpi-card"><div class="fh-kpi-icon bg-success-soft mb-2"><i class="bi bi-file-earmark-check"></i></div><div class="fh-kpi-value">{{ active_contracts }}</div><div class="small text-muted">Active Contracts ({{ completed_projects }} done)</div></div></div>
+        <div class="col-12 col-xl-4"><div class="fh-kpi-card"><div class="fh-kpi-icon bg-warning-soft mb-2"><i class="bi bi-wallet2"></i></div><div class="fh-kpi-value">${{ total_spending|floatformat:0 }}</div><div class="small text-muted">Total Spend &bull; {{ pending_proposals_count }} pending bids</div></div></div>
+      </div>
+      <div class="fh-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0">Recent Posted Projects</h5>
+          <a href="{% url 'projects:my_projects' %}" class="small text-primary fw-semibold">Manage All <i class="bi bi-arrow-right"></i></a>
+        </div>
+        {% if recent_projects %}
+          <div class="table-responsive"><table class="table fh-table mb-0"><thead><tr><th>Title</th><th>Budget</th><th>Status</th><th>Proposals</th><th class="text-end">Action</th></tr></thead><tbody>
+            {% for p in recent_projects %}
+              <tr>
+                <td class="fw-semibold"><a href="{% url 'projects:detail' p.slug %}" class="text-dark">{{ p.title }}</a></td>
+                <td>{{ p.budget_display }}</td>
+                <td><span class="badge bg-primary-soft">{{ p.get_status_display }}</span></td>
+                <td><a href="{% url 'proposals:project_proposals' p.slug %}" class="badge bg-primary-soft text-decoration-none">{{ p.proposal_count }} bids</a></td>
+                <td class="text-end"><a href="{% url 'projects:edit' p.slug %}" class="btn btn-sm btn-outline-primary">Edit</a></td>
+              </tr>
+            {% endfor %}
+          </tbody></table></div>
+        {% else %}
+          <p class="small text-muted mb-3">No projects posted yet. Create your first project brief to start receiving bids.</p>
+          <a href="{% url 'projects:create' %}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Post New Project</a>
+        {% endif %}
+      </div>
+      {% if recent_proposals %}
+        <div class="fh-card p-4 mt-4">
+          <h5 class="fw-bold mb-3">Pending Proposals Received</h5>
+          <div class="table-responsive"><table class="table fh-table mb-0"><thead><tr><th>Freelancer</th><th>Project</th><th>Bid</th><th class="text-end">Action</th></tr></thead><tbody>
+            {% for prop in recent_proposals %}
+              <tr>
+                <td class="fw-semibold">{{ prop.freelancer.display_name }}</td>
+                <td>{{ prop.project.title }}</td>
+                <td>${{ prop.proposed_budget|floatformat:0 }} ({{ prop.estimated_delivery_days }}d)</td>
+                <td class="text-end"><a href="{% url 'proposals:detail' prop.pk %}" class="btn btn-sm btn-outline-primary">Review</a></td>
+              </tr>
+            {% endfor %}
+          </tbody></table></div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Contract #{{ contract.pk }}: {{ project.title }} — FreelanceHub{% endblock %}
+{% block extra_css %}<link href="{% static 'css/dashboard.css' %}" rel="stylesheet" />{% endblock %}
+
+{% block content %}
+<section class="fh-section">
+  <div class="container">
+    <a href="{% url 'contracts:list' %}" class="small text-primary fw-semibold d-inline-flex align-items-center gap-1 mb-3">
+      <i class="bi bi-arrow-left"></i>Back to My Contracts
+    </a>
+
+    <div class="row g-4">
+      <!-- Main Column: Deliverables & Submission History -->
+      <div class="col-lg-8">
+        <div class="fh-card p-4 p-lg-5 mb-4">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+            <div>
+              <span class="badge {% if contract.status == 'ACTIVE' %}bg-primary-soft{% elif contract.status == 'COMPLETED' %}bg-success-soft{% else %}bg-danger-soft{% endif %} px-3 py-2 mb-2">
+                Contract #{{ contract.pk }} &bull; {{ contract.get_status_display }}
+              </span>
+              <h2 class="fw-bold mb-1">
+                <a href="{% url 'projects:detail' project.slug %}" class="text-dark">{{ project.title }}</a>
+              </h2>
+              <div class="small text-muted">{{ project.category.name }} &bull; Started {{ contract.start_date|date:"M d, Y" }}</div>
+            </div>
+            <div class="text-md-end">
+              <div class="small text-muted">Contract Amount</div>
+              <div class="fh-price fs-3">${{ contract.contract_amount|floatformat:2 }}</div>
+            </div>
+          </div>
+
+          {% if contract.status == 'COMPLETED' %}
+            <div class="alert alert-success border-0 d-flex justify-content-between align-items-center flex-wrap gap-2 mb-0">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-trophy-fill fs-5"></i>
+                <div>
+                  <strong>Contract Completed</strong> on {{ contract.completed_at|date:"M d, Y" }}.
+                  {% if user_review %}You submitted a {{ user_review.rating }}/5 review.{% else %}Share your experience by leaving a review.{% endif %}
+                </div>
+              </div>
+              {% if not user_review and is_client or not user_review and is_freelancer %}
+                <a href="{% url 'reviews:submit' contract.pk %}" class="btn btn-sm btn-warning fw-semibold">
+                  <i class="bi bi-star-fill me-1"></i>Leave a Review
+                </a>
+              {% endif %}
+            </div>
+            {% if other_review %}
+              <div class="mt-3 p-3 rounded-3 bg-light border">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <strong class="small">{{ other_review.reviewer.display_name }}'s Review</strong>
+                  <span class="fh-stars small fw-bold"><i class="bi bi-star-fill"></i> {{ other_review.rating }}/5</span>
+                </div>
+                <p class="small text-secondary mb-0">{{ other_review.comment }}</p>
+              </div>
+            {% endif %}
+          {% elif contract.status == 'CANCELLED' %}
+            <div class="alert alert-danger border-0 mb-0">
+              <i class="bi bi-x-octagon-fill me-1"></i>This contract has been cancelled.
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Freelancer Submit / Resubmit Work Form -->
+        {% if submission_form %}
+          <div class="fh-card p-4 mb-4">
+            <h5 class="fw-bold mb-1">
+              <i class="bi bi-cloud-upload text-primary me-2"></i>
+              {% if latest_submission and latest_submission.status == 'REVISION_REQUESTED' %}
+                Submit Revised Deliverable (v{{ latest_submission.version|add:1 }})
+              {% else %}
+                Submit Completed Work
+              {% endif %}
+            </h5>
+            <p class="small text-muted mb-3">Attach deliverable files or share a live preview/repository link for client review.</p>
+            <form method="post" action="{% url 'contracts:submit_work' contract.pk %}" enctype="multipart/form-data">
+              {% csrf_token %}
+              <div class="mb-3">
+                <label class="form-label" for="{{ submission_form.title.id_for_label }}">Deliverable Title</label>
+                {{ submission_form.title }}
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="{{ submission_form.description.id_for_label }}">Delivery Notes</label>
+                {{ submission_form.description }}
+              </div>
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label class="form-label" for="{{ submission_form.attachment.id_for_label }}">Attachment File (Optional)</label>
+                  {{ submission_form.attachment }}
+                  <div class="form-text">{{ submission_form.attachment.help_text }}</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="{{ submission_form.external_link.id_for_label }}">External Demo / Repo URL (Optional)</label>
+                  {{ submission_form.external_link }}
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary px-4">
+                <i class="bi bi-send-check me-1"></i>Submit Deliverable
+              </button>
+            </form>
+          </div>
+        {% endif %}
+
+        <!-- Work Submissions Timeline -->
+        <div class="fh-card p-4">
+          <h5 class="fw-bold mb-3">Submission History ({{ submissions|length }})</h5>
+          {% for sub in submissions %}
+            <div class="p-4 rounded-3 border mb-3 {% if sub.status == 'APPROVED' %}bg-success-soft{% elif sub.status == 'REVISION_REQUESTED' %}bg-warning-soft{% else %}bg-light{% endif %}">
+              <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                <div>
+                  <span class="badge bg-dark me-2">v{{ sub.version }}</span>
+                  <strong class="text-dark">{{ sub.title }}</strong>
+                </div>
+                <span class="badge {% if sub.status == 'APPROVED' %}bg-success{% elif sub.status == 'REVISION_REQUESTED' %}bg-warning text-dark{% else %}bg-primary{% endif %}">
+                  {{ sub.get_status_display }}
+                </span>
+              </div>
+              <p class="small text-secondary mb-2" style="white-space: pre-line;">{{ sub.description }}</p>
+              <div class="d-flex flex-wrap gap-3 small mb-2">
+                <span class="text-muted"><i class="bi bi-clock me-1"></i>{{ sub.submitted_at|date:"M d, Y g:i A" }}</span>
+                {% if sub.attachment %}
+                  <a href="{{ sub.attachment.url }}" target="_blank" rel="noopener noreferrer" class="fw-semibold text-primary">
+                    <i class="bi bi-paperclip me-1"></i>Download Attachment
+                  </a>
+                {% endif %}
+                {% if sub.external_link %}
+                  <a href="{{ sub.external_link }}" target="_blank" rel="noopener noreferrer" class="fw-semibold text-primary">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>Open External Link
+                  </a>
+                {% endif %}
+              </div>
+
+              <!-- Revision Requests for this submission -->
+              {% for rev in sub.revision_requests.all %}
+                <div class="p-3 mt-2 bg-white rounded border">
+                  <div class="d-flex justify-content-between small mb-1">
+                    <span class="fw-bold text-warning"><i class="bi bi-arrow-repeat me-1"></i>Revision Requested by {{ rev.requested_by.display_name }}</span>
+                    <span class="badge {% if rev.is_resolved %}bg-success-soft{% else %}bg-warning-soft{% endif %}">
+                      {% if rev.is_resolved %}Resolved{% else %}Open{% endif %}
+                    </span>
+                  </div>
+                  <p class="small text-secondary mb-0">{{ rev.feedback }}</p>
+                </div>
+              {% endfor %}
+
+              <!-- Client Review Actions on Latest Pending Submission -->
+              {% if is_client and contract.status == 'ACTIVE' and sub.status == 'SUBMITTED' and sub.pk == latest_submission.pk %}
+                <div class="mt-3 pt-3 border-top">
+                  <div class="d-flex flex-wrap gap-2 mb-3">
+                    <form method="post" action="{% url 'contracts:approve_work' sub.pk %}" class="m-0" data-confirm="Approve v{{ sub.version }} and mark this contract as Completed?">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-success"><i class="bi bi-patch-check me-1"></i>Approve &amp; Complete Contract</button>
+                    </form>
+                    <button class="btn btn-outline-warning" type="button" data-bs-toggle="collapse" data-bs-target="#revForm{{ sub.pk }}">
+                      <i class="bi bi-arrow-repeat me-1"></i>Request Revision
+                    </button>
+                  </div>
+                  <div class="collapse" id="revForm{{ sub.pk }}">
+                    <form method="post" action="{% url 'contracts:request_revision' sub.pk %}" class="bg-white p-3 rounded border">
+                      {% csrf_token %}
+                      <label class="form-label">Revision Feedback</label>
+                      {{ revision_form.feedback }}
+                      <button type="submit" class="btn btn-warning mt-2">Send Revision Request</button>
+                    </form>
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+          {% empty %}
+            <div class="text-center py-4 text-muted">
+              <i class="bi bi-inbox fs-2 d-block mb-2 text-primary"></i>
+              <div class="small">No work has been submitted yet.{% if is_freelancer %} Use the form above to submit your first deliverable.{% endif %}</div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="col-lg-4">
+        <div class="fh-card p-4 mb-3">
+          <h6 class="fw-bold mb-3">Contract Participants</h6>
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="fh-avatar fh-avatar-sm fh-avatar-slate">{{ contract.client.display_name|slice:":1"|upper }}</span>
+            <div>
+              <div class="fw-bold small">{{ contract.client.display_name }}</div>
+              <div class="text-muted" style="font-size: 0.78rem;">Client</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="fh-avatar fh-avatar-sm fh-avatar-blue">{{ contract.freelancer.display_name|slice:":1"|upper }}</span>
+            <div>
+              <div class="fw-bold small">
+                <a href="{% url 'freelancers:detail' contract.freelancer.username %}" class="text-dark">{{ contract.freelancer.display_name }}</a>
+              </div>
+              <div class="text-muted" style="font-size: 0.78rem;">Freelancer</div>
+            </div>
+          </div>
+          <hr />
+          <div class="d-flex justify-content-between small mb-2">
+            <span class="text-muted">Start Date</span>
+            <span class="fw-semibold">{{ contract.start_date|date:"M d, Y" }}</span>
+          </div>
+          <div class="d-flex justify-content-between small mb-2">
+            <span class="text-muted">Target Delivery</span>
+            <span class="fw-semibold">{{ contract.expected_completion_date|date:"M d, Y"|default:"Flexible" }}</span>
+          </div>
+          <div class="d-flex justify-content-between small mb-3">
+            <span class="text-muted">Accepted Proposal</span>
+            <a href="{% url 'proposals:detail' contract.accepted_proposal_id %}" class="fw-semibold text-primary">View Bid</a>
+          </div>
+          {% if is_client %}
+            <a href="{% url 'messaging:start' contract.freelancer.username %}?project={{ project.slug }}" class="btn btn-outline-primary btn-sm w-100">
+              <i class="bi bi-chat-dots me-1"></i>Message Freelancer
+            </a>
+          {% elif is_freelancer %}
+            <a href="{% url 'messaging:start' contract.client.username %}?project={{ project.slug }}" class="btn btn-outline-primary btn-sm w-100">
+              <i class="bi bi-chat-dots me-1"></i>Message Client
+            </a>
+          {% endif %}
+        </div>
+
+        {% if contract.status == 'ACTIVE' %}
+          <div class="fh-card p-4">
+            <h6 class="fw-bold mb-2">Contract Controls</h6>
+            <p class="small text-muted mb-3">Only cancel if both parties agree not to continue this engagement.</p>
+            <form method="post" action="{% url 'contracts:cancel' contract.pk %}" data-confirm="Are you sure you want to cancel Contract #{{ contract.pk }}?">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-danger btn-sm w-100">Cancel Contract</button>
+            </form>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

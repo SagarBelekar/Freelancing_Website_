@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Manage Projects — Admin — FreelanceHub{% endblock %}
+{% block extra_css %}<link href="{% static 'css/dashboard.css' %}" rel="stylesheet" />{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-3">{% include "admin_panel/_sidebar.html" %}</div>
+    <div class="col-lg-9">
+      <h2 class="fw-bold mb-3">Manage Projects</h2>
+      <form method="get" class="row g-2 mb-4">
+        <div class="col-md-6"><input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Search title or client username..." /></div>
+        <div class="col-md-3">
+          <select name="status" class="form-select">
+            <option value="">All Statuses</option>
+            <option value="OPEN" {% if status == 'OPEN' %}selected{% endif %}>Open</option>
+            <option value="IN_PROGRESS" {% if status == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+            <option value="COMPLETED" {% if status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+            <option value="CLOSED" {% if status == 'CLOSED' %}selected{% endif %}>Closed</option>
+          </select>
+        </div>
+        <div class="col-md-3 d-grid"><button type="submit" class="btn btn-primary">Filter</button></div>
+      </form>
+      <div class="fh-card p-3 p-md-4">
+        <div class="table-responsive">
+          <table class="table fh-table mb-0">
+            <thead><tr><th>Project</th><th>Client</th><th>Status</th><th>Featured</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+              {% for p in projects %}
+                <tr>
+                  <td><a href="{% url 'projects:detail' p.slug %}" class="fw-semibold text-dark">{{ p.title }}</a><div class="small text-muted">{{ p.category.name }}</div></td>
+                  <td class="small">@{{ p.client.username }}</td>
+                  <td><span class="badge bg-primary-soft">{{ p.get_status_display }}</span></td>
+                  <td>{% if p.is_featured %}<span class="badge bg-warning-soft">Featured</span>{% else %}<span class="small text-muted">—</span>{% endif %}</td>
+                  <td class="text-end">
+                    <form method="post" action="{% url 'admin_panel:project_action' p.pk %}" class="d-inline">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="toggle_featured" />
+                      <button type="submit" class="btn btn-sm btn-outline-warning" title="Toggle Featured"><i class="bi bi-star"></i></button>
+                    </form>
+                    <form method="post" action="{% url 'admin_panel:project_action' p.pk %}" class="d-inline">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="{% if p.status == 'OPEN' %}close{% else %}reopen{% endif %}" />
+                      <button type="submit" class="btn btn-sm btn-outline-secondary">{% if p.status == 'OPEN' %}Close{% else %}Reopen{% endif %}</button>
+                    </form>
+                    <form method="post" action="{% url 'admin_panel:project_action' p.pk %}" class="d-inline" data-confirm="Delete project '{{ p.title }}'?">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="delete" />
+                      <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                    </form>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No projects found.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% include "includes/pagination.html" %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Edit Freelancer Profile — FreelanceHub{% endblock %}
+{% block extra_css %}<link href="{% static 'css/dashboard.css' %}" rel="stylesheet" />{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="fh-card p-4 p-lg-5">
+        <h3 class="fw-bold mb-3">Edit Professional Profile</h3>
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="profile" />
+          <div class="row g-3 mb-3">
+            {% for field in user_form %}
+              <div class="col-sm-6">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+              </div>
+            {% endfor %}
+          </div>
+          <hr class="my-4" />
+          <div class="row g-3">
+            {% for field in profile_form %}
+              <div class="col-12 {% if field.name in 'hourly_rate,experience_level,years_of_experience,availability,location,languages' %}col-md-6{% endif %}">
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}
+              </div>
+            {% endfor %}
+          </div>
+          <div class="mt-4"><button type="submit" class="btn btn-primary px-4">Save Changes</button></div>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="fh-card p-4">
+        <h5 class="fw-bold mb-3">Manage Skills</h5>
+        <form method="post" class="mb-3">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_skill" />
+          <div class="mb-2">{{ skill_form.skill }}</div>
+          <div class="mb-2">{{ skill_form.proficiency }}</div>
+          <button type="submit" class="btn btn-outline-primary btn-sm w-100"><i class="bi bi-plus-lg me-1"></i>Add / Update Skill</button>
+        </form>
+        <div class="d-flex flex-column gap-2">
+          {% for fs in freelancer_skills %}
+            <div class="d-flex justify-content-between align-items-center p-2 bg-light rounded border">
+              <div><span class="fw-semibold small">{{ fs.skill.name }}</span> <span class="badge bg-primary-soft ms-1">{{ fs.get_proficiency_display }}</span></div>
+              <form method="post" action="{% url 'freelancers:remove_skill' fs.id %}">{% csrf_token %}<button type="submit" class="btn btn-sm text-danger p-0"><i class="bi bi-x-lg"></i></button></form>
+            </div>
+          {% empty %}
+            <div class="small text-muted">No skills added yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

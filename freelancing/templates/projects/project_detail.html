@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ project.title }} — FreelanceHub{% endblock %}
+{% block content %}
+<section class="fh-section">
+  <div class="container">
+    <a href="{% if is_owner %}{% url 'projects:my_projects' %}{% else %}{% url 'projects:list' %}{% endif %}" class="small text-primary fw-semibold d-inline-flex align-items-center gap-1 mb-3">
+      <i class="bi bi-arrow-left"></i>Back to {% if is_owner %}My Projects{% else %}Projects{% endif %}
+    </a>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="fh-card p-4 p-lg-5 mb-4">
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="badge bg-primary-soft">{{ project.category.name }}</span>
+            {% if project.status == 'OPEN' %}
+              <span class="badge bg-success-soft">{{ project.get_status_display }}</span>
+            {% elif project.status == 'DRAFT' %}
+              <span class="badge bg-warning-soft">{{ project.get_status_display }}</span>
+            {% else %}
+              <span class="badge bg-light text-dark border">{{ project.get_status_display }}</span>
+            {% endif %}
+            <span class="badge bg-light text-dark border">{{ project.get_project_type_display }}</span>
+            <span class="badge bg-light text-dark border">{{ project.get_experience_level_display }}</span>
+          </div>
+          <h1 class="fw-bold mb-3">{{ project.title }}</h1>
+          <div class="text-secondary mb-4" style="white-space: pre-line;">{{ project.description }}</div>
+
+          <h6 class="fw-bold mb-2">Required Skills</h6>
+          <div class="d-flex flex-wrap gap-2 mb-4">
+            {% for skill in project.skills.all %}
+              <span class="fh-skill-tag">{{ skill.name }}</span>
+            {% empty %}
+              <span class="small text-muted">No specific skills listed.</span>
+            {% endfor %}
+          </div>
+
+          <h6 class="fw-bold mb-2">Attachments</h6>
+          {% if project.attachments.exists %}
+            <ul class="list-group list-group-flush mb-3">
+              {% for att in project.attachments.all %}
+                <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                  <a href="{{ att.file.url }}" target="_blank" rel="noopener noreferrer" class="fw-medium">
+                    <i class="bi bi-paperclip me-1 text-primary"></i>{{ att.original_filename }}
+                  </a>
+                  {% if is_owner %}
+                    <form method="post" action="{% url 'projects:attachment_delete' project.slug att.id %}" class="m-0" data-confirm="Remove attachment '{{ att.original_filename }}'?">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                    </form>
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="small text-muted mb-3">No files attached to this project.</p>
+          {% endif %}
+
+          {% if is_owner %}
+            <div class="p-3 rounded-3 bg-light border">
+              <div class="fw-semibold small mb-2"><i class="bi bi-upload me-1 text-primary"></i>Add Attachment</div>
+              <form method="post" action="{% url 'projects:attachment_upload' project.slug %}" enctype="multipart/form-data" class="d-flex flex-column flex-sm-row gap-2">
+                {% csrf_token %}
+                {{ attachment_form.file }}
+                <button type="submit" class="btn btn-outline-primary btn-sm text-nowrap px-3">Upload File</button>
+              </form>
+              <div class="form-text mt-1">{{ attachment_form.file.help_text }}</div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="fh-card p-4 mb-3">
+          <div class="small text-muted mb-1">Project Budget</div>
+          <div class="fh-price fs-3 mb-3">{{ project.budget_display }}</div>
+          <div class="d-flex justify-content-between small py-2 border-top"><span class="text-muted">Proposals</span><span class="fw-semibold">{{ project.proposal_count }}</span></div>
+          <div class="d-flex justify-content-between small py-2 border-top"><span class="text-muted">Deadline</span><span class="fw-semibold">{{ project.delivery_deadline|default:"Flexible" }}</span></div>
+          <div class="d-flex justify-content-between small py-2 border-top"><span class="text-muted">Views</span><span class="fw-semibold">{{ project.views_count }}</span></div>
+          <div class="d-flex justify-content-between small py-2 border-top"><span class="text-muted">Posted</span><span class="fw-semibold">{{ project.created_at|date:"M d, Y" }}</span></div>
+
+          <div class="mt-3 d-flex flex-column gap-2">
+            {% if is_owner %}
+              <a href="{% url 'proposals:project_proposals' project.slug %}" class="btn btn-primary w-100">
+                <i class="bi bi-people me-1"></i>Review Proposals ({{ project.proposal_count }})
+              </a>
+              {% if project.status != 'COMPLETED' and project.status != 'CANCELLED' %}
+                <a href="{% url 'projects:edit' project.slug %}" class="btn btn-outline-primary w-100"><i class="bi bi-pencil me-1"></i>Edit Project</a>
+              {% endif %}
+              {% if project.status == 'DRAFT' or project.status == 'CLOSED' %}
+                <form method="post" action="{% url 'projects:status_action' project.slug 'publish' %}" class="m-0">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline-success w-100"><i class="bi bi-broadcast me-1"></i>Publish Project</button>
+                </form>
+              {% elif project.status == 'OPEN' %}
+                <form method="post" action="{% url 'projects:status_action' project.slug 'close' %}" class="m-0">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline-warning w-100"><i class="bi bi-lock me-1"></i>Close to New Bids</button>
+                </form>
+              {% endif %}
+              {% if project.status != 'IN_PROGRESS' %}
+                <form method="post" action="{% url 'projects:delete' project.slug %}" class="m-0" data-confirm="Permanently delete '{{ project.title }}'?">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline-danger w-100"><i class="bi bi-trash me-1"></i>Delete Project</button>
+                </form>
+              {% endif %}
+            {% elif not user.is_authenticated %}
+              <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary w-100">Login to Submit Proposal</a>
+            {% elif user.is_freelancer %}
+              {% if existing_proposal %}
+                <a href="{% url 'proposals:detail' existing_proposal.pk %}" class="btn btn-outline-primary w-100">
+                  <i class="bi bi-file-earmark-check me-1"></i>View My Proposal ({{ existing_proposal.get_status_display }})
+                </a>
+              {% elif project.is_accepting_proposals %}
+                <a href="{% url 'proposals:submit' project.slug %}" class="btn btn-primary w-100">
+                  <i class="bi bi-send me-1"></i>Submit a Proposal
+                </a>
+              {% else %}
+                <span class="badge bg-light text-dark border py-2">Not accepting new proposals</span>
+              {% endif %}
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="fh-card p-4">
+          <div class="small text-muted mb-2">Posted by</div>
+          <div class="d-flex align-items-center gap-3">
+            <span class="fh-avatar fh-avatar-sm fh-avatar-slate">{{ project.client.display_name|slice:":1"|upper }}</span>
+            <div>
+              <div class="fw-bold">{{ project.client.display_name }}</div>
+              <div class="small text-muted">Client Account</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

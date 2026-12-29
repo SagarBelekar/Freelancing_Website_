@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ profile.full_name }} — FreelanceHub{% endblock %}
+{% block content %}
+<section class="fh-section">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="fh-card p-4 text-center">
+          {% if profile.profile_photo %}<img src="{{ profile.profile_photo.url }}" class="fh-avatar fh-avatar-lg mx-auto mb-3" alt="{{ profile.full_name }}" />{% else %}<span class="fh-avatar fh-avatar-lg fh-avatar-blue mx-auto mb-3">{{ profile.full_name|slice:":1"|upper }}</span>{% endif %}
+          <h4 class="fw-bold mb-1">{{ profile.full_name }}</h4>
+          <p class="small text-muted mb-2">{{ profile.professional_title|default:"Independent Freelancer" }}</p>
+          <div class="fh-stars mb-3"><i class="bi bi-star-fill"></i> {{ profile.average_rating|floatformat:1 }} <span class="text-muted small">({{ profile.review_count }} reviews)</span></div>
+          <div class="fh-price fs-4 mb-3">${{ profile.hourly_rate|floatformat:0 }}/hr</div>
+          <span class="badge bg-success-soft">{{ profile.get_availability_display }}</span>
+          <hr />
+          <div class="text-start small d-flex flex-column gap-2">
+            {% if profile.location %}<div><i class="bi bi-geo-alt me-2 text-primary"></i>{{ profile.location }}</div>{% endif %}
+            {% if profile.languages %}<div><i class="bi bi-translate me-2 text-primary"></i>{{ profile.languages }}</div>{% endif %}
+            <div><i class="bi bi-check2-circle me-2 text-primary"></i>{{ profile.completed_projects_count }} completed projects</div>
+          </div>
+          {% if user.is_authenticated and user.pk != profile.user_id %}
+            <a href="{% url 'messaging:start' profile.user.username %}" class="btn btn-primary w-100 mt-3">
+              <i class="bi bi-chat-dots me-1"></i>Message Freelancer
+            </a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-8">
+        <div class="fh-card p-4 mb-4">
+          <h5 class="fw-bold mb-2">About</h5>
+          <p class="text-secondary mb-3">{{ profile.bio|default:"No bio added yet." }}</p>
+          <h6 class="fw-bold mb-2">Skills</h6>
+          <div class="d-flex flex-wrap gap-2">{% for fs in profile.freelancer_skills.all %}<span class="fh-skill-tag">{{ fs.skill.name }} &bull; {{ fs.get_proficiency_display }}</span>{% empty %}<span class="small text-muted">No skills listed.</span>{% endfor %}</div>
+        </div>
+        <div class="fh-card p-4">
+          <h5 class="fw-bold mb-3">Client Reviews</h5>
+          {% for rev in reviews %}
+            <div class="pb-3 mb-3 border-bottom">
+              <div class="d-flex justify-content-between"><span class="fw-bold small">{{ rev.reviewer.display_name }}</span><span class="fh-stars small">{{ rev.rating }}/5 <i class="bi bi-star-fill"></i></span></div>
+              <p class="small text-muted mb-0 mt-1">{{ rev.comment }}</p>
+            </div>
+          {% empty %}
+            <p class="small text-muted mb-0">No reviews yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

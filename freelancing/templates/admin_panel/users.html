@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Manage Users — Admin — FreelanceHub{% endblock %}
+{% block extra_css %}<link href="{% static 'css/dashboard.css' %}" rel="stylesheet" />{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-3">{% include "admin_panel/_sidebar.html" %}</div>
+    <div class="col-lg-9">
+      <h2 class="fw-bold mb-3">Manage Users</h2>
+      <form method="get" class="row g-2 mb-4">
+        <div class="col-md-6"><input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Search username, email, or name..." /></div>
+        <div class="col-md-3">
+          <select name="role" class="form-select">
+            <option value="">All Roles</option>
+            <option value="FREELANCER" {% if role == 'FREELANCER' %}selected{% endif %}>Freelancer</option>
+            <option value="CLIENT" {% if role == 'CLIENT' %}selected{% endif %}>Client</option>
+            <option value="ADMIN" {% if role == 'ADMIN' %}selected{% endif %}>Admin</option>
+          </select>
+        </div>
+        <div class="col-md-3 d-grid"><button type="submit" class="btn btn-primary">Filter</button></div>
+      </form>
+      <div class="fh-card p-3 p-md-4">
+        <div class="table-responsive">
+          <table class="table fh-table mb-0">
+            <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Joined</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+            <tbody>
+              {% for u in users %}
+                <tr>
+                  <td><div class="fw-semibold">{{ u.display_name }}</div><div class="small text-muted">@{{ u.username }}</div></td>
+                  <td class="small">{{ u.email }}</td>
+                  <td><span class="badge bg-primary-soft">{{ u.get_role_display }}</span></td>
+                  <td class="small text-muted">{{ u.date_joined|date:"M d, Y" }}</td>
+                  <td><span class="badge {% if u.is_active %}bg-success-soft{% else %}bg-danger-soft{% endif %}">{% if u.is_active %}Active{% else %}Suspended{% endif %}</span></td>
+                  <td class="text-end">
+                    {% if u.pk != request.user.pk %}
+                      <form method="post" action="{% url 'admin_panel:user_toggle' u.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                          {% if u.is_active %}Suspend{% else %}Activate{% endif %}
+                        </button>
+                      </form>
+                    {% else %}
+                      <span class="small text-muted">You</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No users match your filter.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% include "includes/pagination.html" %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

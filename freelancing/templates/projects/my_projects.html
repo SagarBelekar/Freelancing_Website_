@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Posted Projects — FreelanceHub{% endblock %}
+{% block extra_css %}<link href="{% static 'css/dashboard.css' %}" rel="stylesheet" />{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <h2 class="fw-bold mb-1">My Posted Projects</h2>
+      <p class="text-muted small mb-0">Create, edit, publish, close, and monitor proposals on your listings.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'clients:dashboard' %}" class="btn btn-outline-secondary">Dashboard</a>
+      <a href="{% url 'projects:create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Post New Project
+      </a>
+    </div>
+  </div>
+
+  <!-- Status Filter Tabs -->
+  <ul class="nav nav-pills flex-wrap gap-2 mb-4">
+    <li class="nav-item">
+      <a class="nav-link {% if not status_filter %}active{% else %}bg-white border text-dark{% endif %}" href="{% url 'projects:my_projects' %}">
+        All <span class="badge bg-light text-dark ms-1">{{ counts.all }}</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if status_filter == 'OPEN' %}active{% else %}bg-white border text-dark{% endif %}" href="?status=OPEN">
+        Open <span class="badge bg-light text-dark ms-1">{{ counts.open }}</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if status_filter == 'DRAFT' %}active{% else %}bg-white border text-dark{% endif %}" href="?status=DRAFT">
+        Draft <span class="badge bg-light text-dark ms-1">{{ counts.draft }}</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if status_filter == 'IN_PROGRESS' %}active{% else %}bg-white border text-dark{% endif %}" href="?status=IN_PROGRESS">
+        In Progress <span class="badge bg-light text-dark ms-1">{{ counts.in_progress }}</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if status_filter == 'COMPLETED' %}active{% else %}bg-white border text-dark{% endif %}" href="?status=COMPLETED">
+        Completed <span class="badge bg-light text-dark ms-1">{{ counts.completed }}</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if status_filter == 'CLOSED' %}active{% else %}bg-white border text-dark{% endif %}" href="?status=CLOSED">
+        Closed <span class="badge bg-light text-dark ms-1">{{ counts.closed }}</span>
+      </a>
+    </li>
+  </ul>
+
+  <div class="fh-card p-3 p-md-4">
+    {% if projects %}
+      <div class="table-responsive">
+        <table class="table fh-table mb-0">
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Category</th>
+              <th>Budget</th>
+              <th>Proposals</th>
+              <th>Status</th>
+              <th>Posted</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for project in projects %}
+              <tr>
+                <td>
+                  <a href="{% url 'projects:detail' project.slug %}" class="fw-bold text-dark">{{ project.title }}</a>
+                  <div class="small text-muted">{{ project.get_project_type_display }} &bull; {{ project.get_experience_level_display }}</div>
+                </td>
+                <td><span class="badge bg-primary-soft">{{ project.category.name }}</span></td>
+                <td class="fw-semibold">{{ project.budget_display }}</td>
+                <td>
+                  <a href="{% url 'proposals:project_proposals' project.slug %}" class="badge bg-primary-soft text-decoration-none">
+                    {{ project.bid_count }} bid{{ project.bid_count|pluralize }}
+                  </a>
+                </td>
+                <td>
+                  {% if project.status == 'OPEN' %}
+                    <span class="badge bg-success-soft">Open</span>
+                  {% elif project.status == 'DRAFT' %}
+                    <span class="badge bg-warning-soft">Draft</span>
+                  {% elif project.status == 'IN_PROGRESS' %}
+                    <span class="badge bg-primary-soft">In Progress</span>
+                  {% elif project.status == 'COMPLETED' %}
+                    <span class="badge bg-success-soft">Completed</span>
+                  {% else %}
+                    <span class="badge bg-light text-dark border">{{ project.get_status_display }}</span>
+                  {% endif %}
+                </td>
+                <td class="small text-muted">{{ project.created_at|date:"M d, Y" }}</td>
+                <td class="text-end">
+                  <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+                    <a href="{% url 'projects:detail' project.slug %}" class="btn btn-sm btn-outline-secondary" title="View"><i class="bi bi-eye"></i></a>
+                    {% if project.status != 'COMPLETED' and project.status != 'CANCELLED' %}
+                      <a href="{% url 'projects:edit' project.slug %}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+                    {% endif %}
+                    {% if project.status == 'DRAFT' or project.status == 'CLOSED' %}
+                      <form method="post" action="{% url 'projects:status_action' project.slug 'publish' %}" class="m-0">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="my_projects" />
+                        <button type="submit" class="btn btn-sm btn-outline-success" title="Publish"><i class="bi bi-broadcast"></i></button>
+                      </form>
+                    {% elif project.status == 'OPEN' %}
+                      <form method="post" action="{% url 'projects:status_action' project.slug 'close' %}" class="m-0">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="my_projects" />
+                        <button type="submit" class="btn btn-sm btn-outline-warning" title="Close"><i class="bi bi-lock"></i></button>
+                      </form>
+                    {% endif %}
+                    {% if project.status != 'IN_PROGRESS' %}
+                      <form method="post" action="{% url 'projects:delete' project.slug %}" class="m-0" data-confirm="Delete '{{ project.title }}'? This cannot be undone.">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% include "includes/pagination.html" %}
+    {% else %}
+      <div class="text-center py-5">
+        <i class="bi bi-folder-plus fs-1 text-primary d-block mb-2"></i>
+        <h5 class="fw-bold mb-1">No projects in this view</h5>
+        <p class="text-muted small mb-3">Publish your first project brief to start receiving bids from skilled freelancers.</p>
+        <a href="{% url 'projects:create' %}" class="btn btn-primary">Post New Project</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Edit Company Profile — FreelanceHub{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="fh-card p-4 p-lg-5">
+        <h3 class="fw-bold mb-3">Edit Company Profile</h3>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="row g-3 mb-3">
+            {% for field in user_form %}
+              <div class="col-sm-6"><label class="form-label">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}</div>
+            {% endfor %}
+          </div>
+          <hr class="my-4" />
+          <div class="row g-3">
+            {% for field in profile_form %}
+              <div class="col-12 {% if field.name in 'company_name,industry,location,contact_email,contact_phone' %}col-md-6{% endif %}"><label class="form-label">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.0 }}</div>{% endif %}</div>
+            {% endfor %}
+          </div>
+          <div class="mt-4"><button type="submit" class="btn btn-primary px-4">Save Company Profile</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

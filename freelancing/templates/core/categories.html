@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Browse Categories — FreelanceHub{% endblock %}
+{% block content %}
+<section class="fh-section">
+  <div class="container">
+    <h1 class="fw-bold mb-2">All Categories</h1>
+    <p class="text-muted mb-4">Find projects by discipline and expertise area.</p>
+    <div class="row g-3">
+      {% for category in categories %}
+        <div class="col-sm-6 col-md-4 col-lg-3">
+          <a href="{% url 'projects:list' %}?category={{ category.slug }}" class="fh-card fh-card-hover p-4 d-block h-100">
+            <div class="fh-category-icon mb-3"><i class="bi {{ category.icon }}"></i></div>
+            <h6 class="fw-bold mb-1">{{ category.name }}</h6>
+            <p class="small text-muted mb-2">{{ category.description|truncatewords:14 }}</p>
+            <div class="small fw-semibold text-primary">{{ category.open_projects }} open project{{ category.open_projects|pluralize }}</div>
+          </a>
+        </div>
+      {% empty %}
+        <div class="col-12"><div class="fh-card p-4 text-center text-muted">No categories created yet.</div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

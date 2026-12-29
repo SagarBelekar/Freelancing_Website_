@@ -1,0 +1,79 @@
+/* ==========================================================================
+   FreelanceHub — Dashboard Layout Stylesheet
+   ========================================================================== */
+
+.fh-dash-sidebar {
+  background-color: var(--fh-white);
+  border: 1px solid var(--fh-border);
+  border-radius: var(--fh-radius);
+  padding: 1.25rem;
+  box-shadow: var(--fh-shadow-sm);
+}
+
+.fh-dash-nav .nav-link {
+  color: var(--fh-slate-600);
+  font-weight: 500;
+  font-size: 0.92rem;
+  border-radius: 0.6rem;
+  padding: 0.65rem 0.9rem;
+  margin-bottom: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  transition: all 0.15s ease;
+}
+
+.fh-dash-nav .nav-link:hover {
+  background-color: var(--fh-bg);
+  color: var(--fh-secondary);
+}
+
+.fh-dash-nav .nav-link.active {
+  background-color: var(--fh-primary-soft);
+  color: var(--fh-primary);
+  font-weight: 600;
+}
+
+.fh-kpi-card {
+  background-color: var(--fh-white);
+  border: 1px solid var(--fh-border);
+  border-radius: var(--fh-radius);
+  padding: 1.35rem;
+  box-shadow: var(--fh-shadow-sm);
+  height: 100%;
+}
+
+.fh-kpi-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.fh-kpi-value {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--fh-secondary);
+  line-height: 1.15;
+}
+
+.fh-table th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fh-slate-500);
+  font-weight: 700;
+  border-bottom-color: var(--fh-border);
+  background-color: var(--fh-bg);
+}
+
+.fh-table td {
+  vertical-align: middle;
+  font-size: 0.92rem;
+  color: var(--fh-slate-700);
+  border-bottom-color: #f1f5f9;
+}

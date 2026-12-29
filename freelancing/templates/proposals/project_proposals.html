@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Proposals for {{ project.title }} — FreelanceHub{% endblock %}
+{% block extra_css %}<link href="{% static 'css/dashboard.css' %}" rel="stylesheet" />{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <a href="{% url 'projects:my_projects' %}" class="small text-primary fw-semibold d-inline-flex align-items-center gap-1 mb-3">
+    <i class="bi bi-arrow-left"></i>Back to My Posted Projects
+  </a>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-start mb-4 gap-3">
+    <div>
+      <span class="badge bg-primary-soft mb-2">{{ project.category.name }} &bull; {{ project.get_status_display }}</span>
+      <h2 class="fw-bold mb-1">Proposals: {{ project.title }}</h2>
+      <p class="text-muted small mb-0">Budget: {{ project.budget_display }} &bull; Review bids and hire the right specialist.</p>
+    </div>
+    <a href="{% url 'projects:detail' project.slug %}" class="btn btn-outline-secondary">View Project Brief</a>
+  </div>
+
+  <ul class="nav nav-pills flex-wrap gap-2 mb-4">
+    <li class="nav-item"><a class="nav-link {% if not status_filter %}active{% else %}bg-white border text-dark{% endif %}" href="{% url 'proposals:project_proposals' project.slug %}">All</a></li>
+    <li class="nav-item"><a class="nav-link {% if status_filter == 'PENDING' %}active{% else %}bg-white border text-dark{% endif %}" href="?status=PENDING">Pending</a></li>
+    <li class="nav-item"><a class="nav-link {% if status_filter == 'ACCEPTED' %}active{% else %}bg-white border text-dark{% endif %}" href="?status=ACCEPTED">Accepted</a></li>
+    <li class="nav-item"><a class="nav-link {% if status_filter == 'REJECTED' %}active{% else %}bg-white border text-dark{% endif %}" href="?status=REJECTED">Rejected</a></li>
+  </ul>
+
+  <div class="d-flex flex-column gap-3">
+    {% for prop in proposals %}
+      <div class="fh-card p-4">
+        <div class="row g-3 align-items-start">
+          <div class="col-md-8">
+            <div class="d-flex align-items-center gap-3 mb-2">
+              <span class="fh-avatar fh-avatar-blue">{{ prop.freelancer.display_name|slice:":1"|upper }}</span>
+              <div>
+                <h5 class="fw-bold mb-0">
+                  <a href="{% url 'freelancers:detail' prop.freelancer.username %}" class="text-dark">{{ prop.freelancer.display_name }}</a>
+                  <span class="badge ms-2 {% if prop.status == 'ACCEPTED' %}bg-success-soft{% elif prop.status == 'PENDING' %}bg-primary-soft{% else %}bg-danger-soft{% endif %}">{{ prop.get_status_display }}</span>
+                </h5>
+                <div class="small text-muted">
+                  {{ prop.freelancer.freelancer_profile.professional_title|default:"Freelancer" }}
+                  &bull; <span class="fh-stars"><i class="bi bi-star-fill"></i> {{ prop.freelancer_avg_rating|default:0|floatformat:1 }}</span> ({{ prop.freelancer_review_count }} reviews)
+                </div>
+              </div>
+            </div>
+            <p class="small text-secondary mb-2">{{ prop.cover_letter|truncatewords:45 }}</p>
+            <div class="small text-muted">Submitted {{ prop.created_at|date:"M d, Y" }}</div>
+          </div>
+          <div class="col-md-4 text-md-end">
+            <div class="fh-price fs-4 mb-1">${{ prop.proposed_budget|floatformat:2 }}</div>
+            <div class="small text-muted mb-3">Delivery in {{ prop.estimated_delivery_days }} days</div>
+            <div class="d-flex flex-wrap justify-content-md-end gap-2">
+              <a href="{% url 'proposals:detail' prop.pk %}" class="btn btn-sm btn-outline-secondary">Full Proposal</a>
+              {% if prop.status == 'PENDING' and project.status == 'OPEN' %}
+                <form method="post" action="{% url 'proposals:accept' prop.pk %}" class="m-0" data-confirm="Hire {{ prop.freelancer.display_name }} for ${{ prop.proposed_budget }}? Other pending proposals will be rejected automatically.">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check2 me-1"></i>Accept &amp; Hire</button>
+                </form>
+                <form method="post" action="{% url 'proposals:reject' prop.pk %}" class="m-0" data-confirm="Reject {{ prop.freelancer.display_name }}'s proposal?">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="fh-card p-5 text-center text-muted">
+        <i class="bi bi-inbox fs-1 text-primary d-block mb-2"></i>
+        <h5 class="fw-bold text-dark">No proposals yet</h5>
+        <p class="small mb-0">When freelancers submit bids for this project, they will appear here for review.</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

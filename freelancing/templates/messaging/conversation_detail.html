@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Chat with {{ other.display_name }} — FreelanceHub{% endblock %}
+{% block extra_css %}<link href="{% static 'css/dashboard.css' %}" rel="stylesheet" />{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <a href="{% url 'messaging:inbox' %}" class="small text-primary fw-semibold d-inline-flex align-items-center gap-1 mb-3">
+    <i class="bi bi-arrow-left"></i>Back to Messages
+  </a>
+
+  <div class="row g-4">
+    <!-- Conversation Sidebar -->
+    <div class="col-lg-4 d-none d-lg-block">
+      <div class="fh-card overflow-hidden">
+        <div class="px-3 py-3 border-bottom fw-bold small text-uppercase text-muted">Conversations</div>
+        <div class="list-group list-group-flush">
+          {% for item in sidebar_items %}
+            <a href="{% url 'messaging:detail' item.conversation.pk %}" class="list-group-item list-group-item-action px-3 py-3 {% if item.conversation.pk == conversation.pk %}active{% endif %}">
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="fw-semibold small text-truncate">{{ item.other.display_name }}</div>
+                {% if item.unread_count and item.conversation.pk != conversation.pk %}
+                  <span class="badge rounded-pill bg-primary">{{ item.unread_count }}</span>
+                {% endif %}
+              </div>
+              {% if item.conversation.project %}
+                <div class="text-truncate {% if item.conversation.pk == conversation.pk %}text-white-50{% else %}text-muted{% endif %}" style="font-size: 0.75rem;">
+                  {{ item.conversation.project.title }}
+                </div>
+              {% endif %}
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Thread -->
+    <div class="col-lg-8">
+      <div class="fh-card overflow-hidden d-flex flex-column" style="min-height: 540px;">
+        <div class="px-4 py-3 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2 bg-white">
+          <div class="d-flex align-items-center gap-3">
+            <span class="fh-avatar fh-avatar-sm fh-avatar-blue">{{ other.display_name|slice:":1"|upper }}</span>
+            <div>
+              <div class="fw-bold">{{ other.display_name }}</div>
+              <div class="small text-muted">
+                {{ other.get_role_display }}
+                {% if conversation.project %}
+                  &bull; <a href="{% url 'projects:detail' conversation.project.slug %}" class="text-primary">{{ conversation.project.title }}</a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% if other.is_freelancer %}
+            <a href="{% url 'freelancers:detail' other.username %}" class="btn btn-sm btn-outline-secondary">View Profile</a>
+          {% endif %}
+        </div>
+
+        <div
+          id="fh-chat-messages"
+          class="p-4 flex-grow-1 overflow-auto bg-light"
+          style="max-height: 460px;"
+          data-poll-url="{% url 'messaging:poll' conversation.pk %}"
+          data-send-url="{% url 'messaging:send_ajax' conversation.pk %}"
+          data-last-id="{{ last_msg_id }}"
+        >
+          {% for msg in thread_messages %}
+            <div class="d-flex mb-3 {% if msg.sender_id == user.pk %}justify-content-end{% else %}justify-content-start{% endif %}" data-msg-id="{{ msg.pk }}">
+              <div class="p-3 rounded-3 shadow-sm {% if msg.sender_id == user.pk %}bg-primary text-white{% else %}bg-white text-dark border{% endif %}" style="max-width: 75%;">
+                <div class="small mb-1" style="white-space: pre-line;">{{ msg.body }}</div>
+                {% if msg.attachment %}
+                  <div class="mt-2">
+                    <a href="{{ msg.attachment.url }}" target="_blank" rel="noopener noreferrer" class="small {% if msg.sender_id == user.pk %}text-white{% else %}text-primary{% endif %} text-decoration-underline">
+                      <i class="bi bi-paperclip me-1"></i>Download Attachment
+                    </a>
+                  </div>
+                {% endif %}
+                <div class="{% if msg.sender_id == user.pk %}text-white-50{% else %}text-muted{% endif %}" style="font-size: 0.72rem;">
+                  {{ msg.created_at|date:"M d, Y g:i A" }}
+                </div>
+              </div>
+            </div>
+          {% empty %}
+            <div id="fh-empty-chat" class="text-center text-muted py-5">
+              <i class="bi bi-chat-square-text fs-2 d-block mb-2"></i>
+              <p class="small mb-0">Start the conversation by sending a message below.</p>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="p-3 p-md-4 border-top bg-white">
+          <form id="fh-chat-form" method="post" action="{% url 'messaging:detail' conversation.pk %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mb-2">{{ form.body }}</div>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div style="max-width: 320px;">{{ form.attachment }}</div>
+              <button type="submit" class="btn btn-primary px-4">
+                <i class="bi bi-send me-1"></i>Send Message
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  "use strict";
+  const box = document.getElementById("fh-chat-messages");
+  const form = document.getElementById("fh-chat-form");
+  if (!box || !form) return;
+
+  const pollUrl = box.dataset.pollUrl;
+  const sendUrl = box.dataset.sendUrl;
+  let lastId = parseInt(box.dataset.lastId || "0", 10);
+
+  function scrollBottom() {
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function appendMessage(msg) {
+    if (box.querySelector('[data-msg-id="' + msg.id + '"]')) return;
+    const empty = document.getElementById("fh-empty-chat");
+    if (empty) empty.remove();
+
+    const row = document.createElement("div");
+    row.className = "d-flex mb-3 " + (msg.is_mine ? "justify-content-end" : "justify-content-start");
+    row.setAttribute("data-msg-id", String(msg.id));
+
+    const bubble = document.createElement("div");
+    bubble.className = "p-3 rounded-3 shadow-sm " + (msg.is_mine ? "bg-primary text-white" : "bg-white text-dark border");
+    bubble.style.maxWidth = "75%";
+
+    const bodyEl = document.createElement("div");
+    bodyEl.className = "small mb-1";
+    bodyEl.style.whiteSpace = "pre-line";
+    bodyEl.textContent = msg.body;
+    bubble.appendChild(bodyEl);
+
+    if (msg.attachment_url) {
+      const attWrap = document.createElement("div");
+      attWrap.className = "mt-2";
+      const link = document.createElement("a");
+      link.href = msg.attachment_url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.className = "small text-decoration-underline " + (msg.is_mine ? "text-white" : "text-primary");
+      link.textContent = "Download " + (msg.attachment_name || "Attachment");
+      attWrap.appendChild(link);
+      bubble.appendChild(attWrap);
+    }
+
+    const timeEl = document.createElement("div");
+    timeEl.className = msg.is_mine ? "text-white-50" : "text-muted";
+    timeEl.style.fontSize = "0.72rem";
+    timeEl.textContent = msg.created_at;
+    bubble.appendChild(timeEl);
+
+    row.appendChild(bubble);
+    box.appendChild(row);
+    lastId = Math.max(lastId, parseInt(msg.id, 10));
+    scrollBottom();
+  }
+
+  function poll() {
+    fetch(pollUrl + "?after=" + lastId, { credentials: "same-origin" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && Array.isArray(data.messages)) {
+          data.messages.forEach(appendMessage);
+        }
+      })
+      .catch(() => {});
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const bodyField = form.querySelector('textarea[name="body"]');
+    if (!bodyField || !bodyField.value.trim()) return;
+    const formData = new FormData(form);
+    fetch(sendUrl, {
+      method: "POST",
+      credentials: "same-origin",
+      body: formData,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && data.message) {
+          appendMessage(data.message);
+          form.reset();
+        }
+      })
+      .catch(() => form.submit());
+  });
+
+  scrollBottom();
+  setInterval(poll, 4000);
+})();
+</script>
+{% endblock %}

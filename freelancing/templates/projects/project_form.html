@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} — FreelanceHub{% endblock %}
+{% block extra_css %}<link href="{% static 'css/dashboard.css' %}" rel="stylesheet" />{% endblock %}
+
+{% block content %}
+<section class="fh-section">
+  <div class="container" style="max-width: 920px;">
+    <a href="{% url 'projects:my_projects' %}" class="small text-primary fw-semibold d-inline-flex align-items-center gap-1 mb-3">
+      <i class="bi bi-arrow-left"></i>Back to My Posted Projects
+    </a>
+
+    <div class="fh-card p-4 p-lg-5">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4 pb-3 border-bottom">
+        <div>
+          <h2 class="fw-bold mb-1">{{ page_title }}</h2>
+          <p class="text-muted small mb-0">
+            {% if mode == "create" %}
+              Provide clear requirements, budget range, and timeline to attract quality proposals.
+            {% else %}
+              Update your project details, budget, skills, or visibility status.
+            {% endif %}
+          </p>
+        </div>
+        {% if mode == "edit" %}
+          <span class="badge bg-primary-soft px-3 py-2">{{ project.get_status_display }}</span>
+        {% endif %}
+      </div>
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger border-0 small">
+          {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.title.id_for_label }}">Project Title</label>
+          {{ form.title }}
+          {% if form.title.errors %}<div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label" for="{{ form.category.id_for_label }}">Category</label>
+            {{ form.category }}
+            {% if form.category.errors %}<div class="text-danger small mt-1">{{ form.category.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>
+            {{ form.status }}
+            {% if form.status.errors %}<div class="text-danger small mt-1">{{ form.status.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.description.id_for_label }}">Project Description</label>
+          {{ form.description }}
+          {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label" for="{{ form.project_type.id_for_label }}">Project Type</label>
+            {{ form.project_type }}
+            {% if form.project_type.errors %}<div class="text-danger small mt-1">{{ form.project_type.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="{{ form.experience_level.id_for_label }}">Experience Level</label>
+            {{ form.experience_level }}
+            {% if form.experience_level.errors %}<div class="text-danger small mt-1">{{ form.experience_level.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-sm-4">
+            <label class="form-label" for="{{ form.min_budget.id_for_label }}">Min Budget ($)</label>
+            {{ form.min_budget }}
+            {% if form.min_budget.errors %}<div class="text-danger small mt-1">{{ form.min_budget.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label" for="{{ form.max_budget.id_for_label }}">Max Budget ($)</label>
+            {{ form.max_budget }}
+            {% if form.max_budget.errors %}<div class="text-danger small mt-1">{{ form.max_budget.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label" for="{{ form.delivery_deadline.id_for_label }}">Delivery Deadline</label>
+            {{ form.delivery_deadline }}
+            {% if form.delivery_deadline.errors %}<div class="text-danger small mt-1">{{ form.delivery_deadline.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.skills.id_for_label }}">Required Skills</label>
+          {{ form.skills }}
+          <div class="form-text">{{ form.skills.help_text }}</div>
+          {% if form.skills.errors %}<div class="text-danger small mt-1">{{ form.skills.errors.0 }}</div>{% endif %}
+        </div>
+
+        {% if mode == "create" %}
+          <div class="mb-4">
+            <label class="form-label" for="id_attachments">Supporting Attachments (Optional)</label>
+            <input type="file" id="id_attachments" name="attachments" class="form-control" multiple />
+            <div class="form-text">Upload brief PDFs, wireframes, specs, or reference docs (max 10 MB each).</div>
+          </div>
+        {% endif %}
+
+        <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+          <button type="submit" class="btn btn-primary px-4">
+            <i class="bi bi-check2-circle me-1"></i>
+            {% if mode == "create" %}Save Project{% else %}Update Project{% endif %}
+          </button>
+          <a href="{% if mode == 'edit' %}{% url 'projects:detail' project.slug %}{% else %}{% url 'projects:my_projects' %}{% endif %}" class="btn btn-outline-secondary px-4">
+            Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

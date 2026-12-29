@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Contact Us — FreelanceHub{% endblock %}
+{% block content %}
+<section class="fh-section">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-5">
+        <span class="fh-eyebrow mb-3">Contact Support</span>
+        <h1 class="fw-bold mb-3">We're here to help</h1>
+        <p class="text-muted mb-4">Have a question about hiring, proposals, accounts, or partnerships? Send us a message and it will be saved directly for our support team.</p>
+        <div class="fh-card p-4">
+          <div class="d-flex gap-3 mb-3">
+            <i class="bi bi-envelope text-primary fs-5"></i>
+            <div><div class="fw-semibold small">Email</div><div class="small text-muted">support@freelancehub.local</div></div>
+          </div>
+          <div class="d-flex gap-3">
+            <i class="bi bi-clock text-primary fs-5"></i>
+            <div><div class="fw-semibold small">Response Time</div><div class="small text-muted">Within 1 business day</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="fh-card p-4 p-lg-5">
+          <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <label class="form-label" for="{{ form.name.id_for_label }}">Full Name</label>
+                {{ form.name }}
+                {% if form.name.errors %}<div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>{% endif %}
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label" for="{{ form.email.id_for_label }}">Email Address</label>
+                {{ form.email }}
+                {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="{{ form.subject.id_for_label }}">Subject</label>
+              {{ form.subject }}
+              {% if form.subject.errors %}<div class="text-danger small mt-1">{{ form.subject.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="mb-4">
+              <label class="form-label" for="{{ form.message.id_for_label }}">Message</label>
+              {{ form.message }}
+              {% if form.message.errors %}<div class="text-danger small mt-1">{{ form.message.errors.0 }}</div>{% endif %}
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg px-4">Send Message</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
