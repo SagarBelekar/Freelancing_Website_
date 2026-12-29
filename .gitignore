@@ -50,8 +50,12 @@ pnpm-debug.log*
 .env.*
 !.env.example
 
+# ==============================
 # Custom Local Files
+# ==============================
 Demo_Account.txt
+bun.lock
+metadata.json
 
 # ==============================
 # IDE / Editor & OS Files
