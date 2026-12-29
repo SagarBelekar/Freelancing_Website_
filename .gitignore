@@ -51,7 +51,7 @@ pnpm-debug.log*
 !.env.example
 
 # Custom Local Files
-Demo_Account*
+Demo_Account.txt
 
 # ==============================
 # IDE / Editor & OS Files
